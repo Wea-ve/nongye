@@ -31,33 +31,31 @@ jobs:
   backend:
     name: 后端测试
     runs-on: ubuntu-latest
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: '123456'
-          MYSQL_DATABASE: nongyeplus
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -p123456"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
-        volumes:
-          - ${{ github.workspace }}/sql/nongyeplus.sql:/docker-entrypoint-initdb.d/01-schema.sql
     env:
       DB_USERNAME: root
       DB_PASSWORD: '123456'
     steps:
       - uses: actions/checkout@v4
+
+      - name: 启动 MySQL 并导入基础表结构
+        run: |
+          docker run -d --name mysql -e MYSQL_ROOT_PASSWORD=123456 -e MYSQL_DATABASE=nongyeplus -p 3306:3306 mysql:8.0
+          for i in $(seq 1 40); do
+            if docker exec mysql mysqladmin ping -uroot -p123456 --silent >/dev/null 2>&1; then break; fi
+            sleep 3
+          done
+          docker exec -i mysql mysql -uroot -p123456 nongyeplus < sql/nongyeplus.sql
+          echo "MySQL ready"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
+
       - name: Maven 测试
         run: mvn -B test
+
       - name: 测试报告
         if: always()
         uses: actions/upload-artifact@v4
