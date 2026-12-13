@@ -177,7 +177,8 @@ const MENU: Record<Role, MenuItem[]> = {
 }
 const menus = computed<MenuItem[]>(() => (auth.user ? MENU[auth.user.role] : []))
 
-const isActive = (item: MenuItem): boolean => route.path.startsWith(item.path)
+const isActive = (item: MenuItem): boolean =>
+  route.path === item.path || route.path.startsWith(item.path + '/')
 const go = (item: MenuItem): void => {
   drawer.value = false
   if (!isActive(item)) router.push(item.path)

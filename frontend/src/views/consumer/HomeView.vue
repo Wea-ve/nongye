@@ -21,7 +21,7 @@
       </el-card>
 
       <!-- 发现好农货：注册后没有关注时的浏览入口 -->
-      <el-card v-if="discover.length" shadow="never" class="t-card">
+      <el-card v-if="discover.length" shadow="never" class="t-card disc-card">
         <template #header>
           <div class="disc-head">
             <span>🌱 发现好农货</span>
@@ -530,5 +530,23 @@ onMounted(async () => {
   .t-links { gap: 12px; }
   .growing-right, .todo-right { width: 100%; justify-content: flex-start; }
   .disc-list { grid-template-columns: 1fr; }
+}
+
+/* ===== 桌面端适配：两栏布局，撑满屏幕 ===== */
+@media (min-width: 1200px) {
+  .t-nav { padding: 12px 32px; }
+  .t-body {
+    max-width: 1360px;
+    padding: 24px 32px 60px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .t-body > * { margin-bottom: 0 !important; min-width: 0; }
+  .t-body > .home-tip,
+  .t-body > .disc-card,
+  .t-body > .t-foot { grid-column: 1 / -1; }
+  .disc-list { grid-template-columns: repeat(4, 1fr); }
 }
 </style>

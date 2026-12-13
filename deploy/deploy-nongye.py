@@ -34,7 +34,7 @@ def run(c, cmd, timeout=900):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default="47.243.26.118")
+    ap.add_argument("--host", default="47.83.143.75")
     ap.add_argument("--user", default="root")
     ap.add_argument("--pwd", default=os.environ.get("SERVER_PWD", ""),
                     help="服务器 root 密码；留空则读取环境变量 SERVER_PWD")

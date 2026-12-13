@@ -45,6 +45,8 @@
           <router-link to="/complaint/new" class="entry-link">📢 我要投诉</router-link>
           <span class="mx">·</span>
           <router-link to="/complaint/query" class="entry-link">🔍 投诉查询</router-link>
+          <span class="mx">·</span>
+          <router-link to="/codes" class="entry-link">🔖 溯源码查询中心</router-link>
         </div>
       </div>
     </div>

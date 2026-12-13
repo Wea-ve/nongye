@@ -260,14 +260,14 @@ const statusRing = computed<EChartsOption>(() => {
     legend: { bottom: 4, textStyle: { color: '#7ea4bf' }, itemWidth: 12, itemHeight: 8 },
     series: [
       {
-        name: '批次状态', type: 'pie', radius: ['52%', '72%'], center: ['28%', '44%'],
+        name: '批次状态', type: 'pie', radius: ['44%', '58%'], center: ['24%', '44%'],
         itemStyle: { borderRadius: 6, borderColor: 'rgba(5,11,20,.8)', borderWidth: 2 },
         label: { show: false },
         data: batchRows.length ? batchRows : [{ name: '暂无', value: 0 }],
         color: ['#7cffb2', '#38bdf8', '#ffc53d']
       },
       {
-        name: '投诉状态', type: 'pie', radius: ['52%', '72%'], center: ['74%', '44%'],
+        name: '投诉状态', type: 'pie', radius: ['44%', '58%'], center: ['76%', '44%'],
         itemStyle: { borderRadius: 6, borderColor: 'rgba(5,11,20,.8)', borderWidth: 2 },
         label: { show: false },
         data: complaintRows.length ? complaintRows : [{ name: '暂无', value: 0 }],
@@ -275,8 +275,8 @@ const statusRing = computed<EChartsOption>(() => {
       }
     ],
     graphic: [
-      { type: 'text', left: '28%', top: '82%', style: { text: '批次状态', fill: '#a8c6da', fontSize: 13, textAlign: 'center' } },
-      { type: 'text', left: '74%', top: '82%', style: { text: '投诉工单', fill: '#a8c6da', fontSize: 13, textAlign: 'center' } }
+      { type: 'text', left: '24%', top: '82%', style: { text: '批次状态', fill: '#a8c6da', fontSize: 13, textAlign: 'center' } },
+      { type: 'text', left: '76%', top: '82%', style: { text: '投诉工单', fill: '#a8c6da', fontSize: 13, textAlign: 'center' } }
     ]
   }
 })

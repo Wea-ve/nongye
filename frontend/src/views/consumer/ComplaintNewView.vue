@@ -103,6 +103,11 @@ async function submit(): Promise<void> {
 .t-links { display: flex; gap: 18px; }
 .t-links a { color: #4a674e; text-decoration: none; font-size: 14px; }
 .t-body { max-width: 640px; margin: 0 auto; padding: 24px 14px 60px; }
+
+/* 桌面端适配：加宽内容区，避免两侧大片留白 */
+@media (min-width: 1200px) {
+  .t-body { max-width: 960px; padding: 28px 28px 60px; }
+}
 .t-card { margin-bottom: 16px; }
 .t-foot { text-align: center; color: #9aab9d; font-size: 12px; letter-spacing: 1px; }
 </style>

@@ -105,7 +105,7 @@
         </el-card>
 
         <!-- 承诺兑现 -->
-        <el-card shadow="never" class="t-card">
+        <el-card shadow="never" class="t-card promise-card">
           <template #header>🤝 农户承诺兑现</template>
           <template v-if="d.promise && d.promise.judgments?.length">
             <div class="pm-list">
@@ -125,7 +125,7 @@
           <el-empty v-else description="该农户还没设置公开承诺" :image-size="70" />
         </el-card>
 
-        <el-card shadow="never" class="t-card" v-if="d.trust">
+        <el-card shadow="never" class="t-card trust-card" v-if="d.trust">
           <template #header>🛡️ AI 可信指数</template>
           <div class="trust-wrap">
             <div class="gauge-box">
@@ -167,7 +167,7 @@
         </el-card>
 
         <!-- 批次信息 -->
-        <el-card shadow="never" class="t-card">
+        <el-card shadow="never" class="t-card archive-card">
           <template #header>📋 批次档案</template>
           <el-descriptions :column="3" border>
             <el-descriptions-item label="批次号">{{ d.batch.batchNo }}</el-descriptions-item>
@@ -182,7 +182,7 @@
         </el-card>
 
         <!-- 流转链路 -->
-        <el-card shadow="never" class="t-card" v-if="d.records?.length">
+        <el-card shadow="never" class="t-card flow-card" v-if="d.records?.length">
           <template #header>🔄 全链路流转（{{ d.records.length }} 个节点）</template>
           <el-timeline>
             <el-timeline-item v-for="r in d.records" :key="r.id"
@@ -202,7 +202,7 @@
         </el-card>
 
         <!-- 农事记录 -->
-        <el-card shadow="never" class="t-card">
+        <el-card shadow="never" class="t-card log-card">
           <template #header>📓 农事记录（{{ d.logs?.length || 0 }} 条）</template>
           <el-timeline v-if="d.logs?.length">
             <el-timeline-item v-for="l in d.logs" :key="l.id" :timestamp="fmtDate(l.logDate)"
@@ -218,7 +218,7 @@
         </el-card>
 
         <!-- 检测报告 -->
-        <el-card shadow="never" class="t-card">
+        <el-card shadow="never" class="t-card report-card">
           <template #header>🧪 第三方检测报告</template>
           <template v-if="d.reports?.length">
             <div v-for="r in d.reports" :key="r.id" class="report-row">
@@ -238,7 +238,7 @@
         </el-card>
 
         <!-- AI 体检报告 -->
-        <el-card shadow="never" class="t-card">
+        <el-card shadow="never" class="t-card health-card">
           <template #header>🩺 AI 批次体检报告</template>
           <div v-if="healthLoading" v-loading="true" element-loading-text="正在汇总检测报告与农事记录，生成体检报告…"
                element-loading-background="rgba(255,255,255,.85)">
@@ -255,7 +255,7 @@
         </el-card>
 
         <!-- 投诉入口 -->
-        <el-card shadow="never" class="t-card" style="text-align: center">
+        <el-card shadow="never" class="t-card complaint-card" style="text-align: center">
           <div style="color: #8a9a8e; margin-bottom: 12px">对这批农产品有疑问或问题？</div>
           <el-button type="warning" size="large" round @click="complaintVisible = true">
             📢 对本批次发起投诉
@@ -562,5 +562,37 @@ async function genHealthReport(): Promise<void> {
 @media (max-width: 768px) {
   .hero-crop { font-size: 24px; }
   .t-links { gap: 12px; }
+}
+
+/* ===== 桌面端适配：两栏瀑布，撑满屏幕 ===== */
+@media (min-width: 1200px) {
+  .t-nav { padding: 12px 32px; }
+  .t-body {
+    max-width: 1440px;
+    padding: 24px 32px 60px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+  .t-body > * { margin-bottom: 0 !important; min-width: 0; }
+  .t-body > .trace-hero,
+  .t-body > .trust-rel,
+  .t-body > .decision-card,
+  .t-body > .el-alert,
+  .t-body > .t-foot,
+  .t-body > .el-card:only-child { grid-column: 1 / -1; }
+  .trace-hero { padding: 28px 32px; }
+  .hero-crop { font-size: 36px; }
+  /* 按卡片高度配对，避免出现大片空白 */
+  .t-body > .promise-card { order: 1; }
+  .t-body > .trust-card { order: 2; }
+  .t-body > .archive-card { order: 3; }
+  .t-body > .report-card { order: 4; }
+  .t-body > .flow-card { order: 5; }
+  .t-body > .log-card { order: 6; }
+  .t-body > .health-card { order: 7; }
+  .t-body > .complaint-card { order: 8; }
+  .t-body > .t-foot { order: 9; }
 }
 </style>

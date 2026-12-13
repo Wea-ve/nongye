@@ -54,7 +54,9 @@ public interface CropBatchMapper {
             "</if> ORDER BY b.id DESC</script>")
     List<CropBatch> searchByDealerInvolved(@Param("userId") Long userId, @Param("keyword") String keyword);
 
-    @Select("SELECT * FROM crop_batch WHERE trace_code = #{traceCode} AND deleted = 0")
+    @Select("SELECT b.*, u.real_name AS farmer_name FROM crop_batch b " +
+            "LEFT JOIN sys_user u ON b.farmer_id = u.id " +
+            "WHERE b.trace_code = #{traceCode} AND b.deleted = 0")
     CropBatch selectByTraceCode(String traceCode);
 
     @Insert("INSERT INTO crop_batch (batch_no, farmer_id, crop_name, variety, land_location, plant_date, expect_harvest_date, status) " +

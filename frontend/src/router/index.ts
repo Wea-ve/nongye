@@ -13,6 +13,7 @@ declare module 'vue-router' {
 const routes: RouteRecordRaw[] = [
   { path: '/login', component: () => import('../views/LoginView.vue'), meta: { public: true } },
   // 消费者公开页
+  { path: '/codes', component: () => import('../views/public/CodesView.vue'), meta: { public: true } },
   { path: '/trace/:code', component: () => import('../views/consumer/TraceDetailView.vue'), meta: { public: true } },
   { path: '/invite/:code', component: () => import('../views/consumer/InviteView.vue'), meta: { public: true } },
   { path: '/consumer/home', component: () => import('../views/consumer/HomeView.vue'), meta: { public: true } },
@@ -65,6 +66,7 @@ const routes: RouteRecordRaw[] = [
 // 页面标题映射：多标签页场景下能一眼分清在哪个页面
 const TITLE_MAP: Record<string, string> = {
   '/login': '登录',
+  '/codes': '溯源码查询中心',
   '/consumer/home': '信任者首页',
   '/consumer/assistant': '消费助手',
   '/assistant': '消费助手',
