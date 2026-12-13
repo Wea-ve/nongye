@@ -98,7 +98,7 @@ sql/
 | 代码规范 | ESLint 9（flat config，vue + typescript-eslint）+ Prettier，`npm run lint` 零 error |
 | 持续集成 | GitHub Actions：前端 `npm ci → lint → type-check → build`，后端 `mvn -B test` |
 | 前端性能 | Element Plus 组件与样式**按需引入**，ECharts 仅注册用到的 4 种图表 + 5 个组件（vendor-echarts 1.03MB → 0.54MB） |
-| AI 可度量 | 18 题回归集：工具命中 **88.9%**、RAG 相似度 0.58~0.85、引用合规 83.3%、零编造标准号（详见 `docs/ai-eval.md`） |
+| AI 可度量 | 18 题回归集：工具命中 **83.3%**、RAG 相似度 0.58~0.85、引用合规 100%、零编造标准号（详见 `docs/ai-eval.md`） |
 
 ## 线上演示（已部署）
 
