@@ -5,7 +5,8 @@
       <el-tag effect="plain" size="large">当前局域网地址：{{ baseUrl }}</el-tag>
     </div>
 
-    <el-alert type="info" :closable="false" style="margin-bottom: 14px"
+    <el-alert
+type="info" :closable="false" style="margin-bottom: 14px"
               title="二维码自动使用当前局域网 IP 生成，切换 WiFi/热点后刷新本页即可更新，手机需与电脑同一局域网" />
 
     <el-row :gutter="16">

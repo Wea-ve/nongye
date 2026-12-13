@@ -16,10 +16,12 @@
     <el-card shadow="never">
       <template #header>📓 记录时间线</template>
       <el-timeline v-if="logs.length">
-        <el-timeline-item v-for="l in logs" :key="l.id" :timestamp="fmtDate(l.logDate)"
+        <el-timeline-item
+v-for="l in logs" :key="l.id" :timestamp="fmtDate(l.logDate)"
                           :color="logTypeMap[l.logType]?.color" placement="top">
           <div class="log-item">
-            <el-tag size="small" :color="logTypeMap[l.logType]?.color" effect="dark"
+            <el-tag
+size="small" :color="logTypeMap[l.logType]?.color" effect="dark"
                     style="border: none; margin-right: 8px">{{ logTypeMap[l.logType]?.text || l.logType }}</el-tag>
             <span v-if="l.material" class="log-line">物料：{{ l.material }}</span>
             <span v-if="l.dosage" class="log-line">用量：{{ l.dosage }}</span>

@@ -287,6 +287,27 @@ export interface TraceDetailData {
   following?: TraceFollowing
   promise?: PromiseFulfillment
   decision?: TraceDecision
+  chain?: TraceChain
+}
+
+/** 流转记录哈希链校验结果（防篡改） */
+export interface TraceChain {
+  ok: boolean
+  total: number
+  hashed: number
+  legacy: number
+  brokenAt: number | null
+  brokenReason: string | null
+  algorithm: string
+  nodes: TraceChainNode[]
+}
+
+export interface TraceChainNode {
+  id: number
+  type: string
+  ok: boolean
+  digest: string
+  reason?: string
 }
 
 /** 溯源页展示的农户档案（公开信息） */
@@ -411,6 +432,7 @@ export interface DealerTraceData {
 /** 管理员溯源查询 */
 export interface AdminTraceData {
   batch?: CropBatch | null
+  chain?: TraceChain
 }
 
 /** 投诉提交结果 */

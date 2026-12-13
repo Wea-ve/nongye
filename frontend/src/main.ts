@@ -1,17 +1,11 @@
 import { createApp } from 'vue'
-import ElementPlus from 'element-plus'
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
-import 'element-plus/dist/index.css'
-import * as Icons from '@element-plus/icons-vue'
 import App from './App.vue'
 import router from './router'
 import './style.css'
+// Element Plus 组件由 unplugin-vue-components 按需引入（含样式），这里只补命令式组件的样式
+import 'element-plus/theme-chalk/base.css'
+import 'element-plus/theme-chalk/el-message.css'
+import 'element-plus/theme-chalk/el-message-box.css'
+import 'element-plus/theme-chalk/el-loading.css'
 
-const app = createApp(App)
-app.use(router)
-app.use(ElementPlus, { locale: zhCn })
-// 全局注册图标组件
-for (const [name, component] of Object.entries(Icons)) {
-  app.component(name, component)
-}
-app.mount('#app')
+createApp(App).use(router).mount('#app')

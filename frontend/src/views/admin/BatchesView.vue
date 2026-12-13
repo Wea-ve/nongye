@@ -7,7 +7,8 @@
 
     <el-card shadow="never">
       <div class="toolbar">
-        <el-input v-model="keyword" placeholder="搜索批次号 / 作物名" clearable style="width: 240px"
+        <el-input
+v-model="keyword" placeholder="搜索批次号 / 作物名" clearable style="width: 240px"
                   @keyup.enter="load" @clear="load">
           <template #prefix><el-icon><Search /></el-icon></template>
         </el-input>

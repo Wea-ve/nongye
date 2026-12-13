@@ -5,7 +5,8 @@
       <el-button type="primary" @click="openAdd">新增承诺</el-button>
     </div>
 
-    <el-alert type="info" :closable="false" show-icon style="margin-bottom: 14px"
+    <el-alert
+type="info" :closable="false" show-icon style="margin-bottom: 14px"
               title="承诺会在消费者扫码页公开显示，并由系统按真实流转时间自动判定是否兑现。请只承诺能做到的事。" />
 
     <el-card shadow="never">
@@ -33,7 +34,8 @@
     <el-dialog v-model="addVisible" title="新增信任承诺" width="500px">
       <el-form label-width="90px">
         <el-form-item label="批次" required>
-          <el-select v-model="form.batchId" style="width: 100%" placeholder="选择要承诺的批次"
+          <el-select
+v-model="form.batchId" style="width: 100%" placeholder="选择要承诺的批次"
                      no-data-text="暂无可承诺批次" :disabled="!batches.length">
             <el-option v-for="b in batches" :key="b.id" :label="`${b.batchNo} · ${b.cropName}`" :value="b.id" />
           </el-select>

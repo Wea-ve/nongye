@@ -73,7 +73,7 @@ import type { EChartsOption } from 'echarts'
 import http from '../../api/http'
 import ChartBox from '../../components/ChartBox.vue'
 import { complaintStatusMap } from '../../utils'
-import type { BigScreenData, CountRow, ScanLog, StatRow } from '../../types'
+import type { BigScreenData, ScanLog } from '../../types'
 
 const router = useRouter()
 

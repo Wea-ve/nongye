@@ -12,7 +12,8 @@
           <el-radio-button value="farmer">农户（{{ d.farmerCount }}）</el-radio-button>
           <el-radio-button value="dealer">经销商（{{ d.dealerCount }}）</el-radio-button>
         </el-radio-group>
-        <el-input v-model="keyword" placeholder="搜索账号 / 姓名 / 手机号" clearable style="width: 240px"
+        <el-input
+v-model="keyword" placeholder="搜索账号 / 姓名 / 手机号" clearable style="width: 240px"
                   @keyup.enter="load" @clear="load">
           <template #prefix><el-icon><Search /></el-icon></template>
         </el-input>

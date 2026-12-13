@@ -16,6 +16,11 @@ public class TraceRecord {
     private LocalDateTime operateTime;
     private String remark;
 
+    /** 哈希链：上一条记录的哈希（链首为 GENESIS） */
+    private String prevHash;
+    /** 哈希链：本条记录的 SHA-256 */
+    private String recordHash;
+
     // 联表
     private String fromUserName;
     private String toUserName;

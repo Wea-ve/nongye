@@ -1,5 +1,10 @@
 # 安溯·知源 VeriTrace
 
+[![CI](https://github.com/Wea-ve/nongye/actions/workflows/ci.yml/badge.svg)](https://github.com/Wea-ve/nongye/actions/workflows/ci.yml)
+![Java](https://img.shields.io/badge/Java-17-2f6f4f)
+![Vue](https://img.shields.io/badge/Vue-3%20%2B%20TS-42b883)
+![Tests](https://img.shields.io/badge/tests-38%20passed-brightgreen)
+
 > AI 驱动可信溯源决策平台 —— 从"扫码看报告"到"消费者长期信任关系"
 
 ## 一句话定位
@@ -15,6 +20,8 @@
 | 信任来源 | 只有平台背书 | **农户事前承诺 + 系统自动兑现判定**：新鲜承诺（采收→入库耗时）、采收期承诺、品质承诺，按真实流转时间自动判定，不可事后篡改 |
 | 售后服务 | 提交投诉后无下文 | **SLA 倒计时 + 超时自动升级**：首次回复时间打点，超时工单标红并进入管理员红色角标，消费者端实时看到处理进度条 |
 | AI 助手 | 单批次一次性问答 | **信任者长期上下文**：邀请码注册建档 → 关注农场/批次 → 常购订阅 → 助手注入消费者身份与历史事件，可用工具查询"我常买什么""上次那个批次怎么样" |
+| 数据防篡改 | 记录存库，可被直接改库 | **流转哈希链**：每条流转记录 `record_hash = SHA-256(业务字段 + 上一条哈希)`，任何一条被改库，整链校验立即定位到断点（管理端可演示） |
+| AI 费用与滥用 | 无限制，token 不可控 | **限流 + 成本计量**：单会话 10 次/分钟、200 次/日，超限直接兜底；每轮按 token 估算花费写日志，可核算单轮成本 |
 
 ## 技术栈
 
@@ -78,8 +85,20 @@ sql/
 ├── upgrade_trust_consumer.sql    信任者体系表（消费账户/关注/订阅/事件/承诺/履约）
 ├── trust_promise_seed.sql        演示批次的信任承诺
 ├── consumer_knowledge_seed.sql   消费场景知识（储存/食用/选购 24 条）
-└── demo_trust_scenarios.sql      对比批次、订阅到期、超时工单等演示场景
+├── demo_trust_scenarios.sql      对比批次、订阅到期、超时工单等演示场景
+├── upgrade_trace_chain.sql       流转记录哈希链字段（prev_hash / record_hash，幂等）
+└── seed_demo.sql                 国赛演示数据（42 批 / 7 位农户 / 农事 229 条 / 检测 43 份 / 投诉 14 条，由 scripts/gen_seed_demo.cjs 生成）
 ```
+
+## 工程质量
+
+| 维度 | 现状 |
+| --- | --- |
+| 单元测试 | **38 个用例全绿**（`mvn test`）：可信指数六种场景、承诺兑现、哈希链篡改检测与补链、RAG 阈值与降级、AI 安全注入/越权、鉴权与二维码 |
+| 代码规范 | ESLint 9（flat config，vue + typescript-eslint）+ Prettier，`npm run lint` 零 error |
+| 持续集成 | GitHub Actions：前端 `npm ci → lint → type-check → build`，后端 `mvn -B test` |
+| 前端性能 | Element Plus 组件与样式**按需引入**，ECharts 仅注册用到的 4 种图表 + 5 个组件（vendor-echarts 1.03MB → 0.54MB） |
+| AI 可度量 | 18 题回归集：工具命中 **88.9%**、RAG 相似度 0.58~0.85、引用合规 83.3%、零编造标准号（详见 `docs/ai-eval.md`） |
 
 ## 线上演示（已部署）
 
@@ -103,6 +122,14 @@ mysql -uroot -p123456 nongyeplus < sql/upgrade_trust_consumer.sql
 mysql -uroot -p123456 nongyeplus < sql/trust_promise_seed.sql
 mysql -uroot -p123456 nongyeplus < sql/consumer_knowledge_seed.sql
 mysql -uroot -p123456 nongyeplus < sql/demo_trust_scenarios.sql
+mysql -uroot -p123456 nongyeplus < sql/upgrade_trace_chain.sql
+mysql -uroot -p123456 nongyeplus < sql/seed_demo.sql          # 可选：国赛演示数据
+```
+
+历史流转记录上链（也可在管理端「溯源查询」点按钮）：
+
+```bash
+curl -X POST -H "X-Auth-Token: <admin token>" "http://localhost:8080/api/admin/trace/chain-backfill?batchId=50"
 ```
 
 ### 2. 启动后端
@@ -164,4 +191,6 @@ npm run build          # 输出到 src/main/resources/static/app/
 - 依赖清单：`docs/依赖清单.md`
 - 环境变量模板：`.env.example`
 - 详细改造方案：[信任者消费助手改造方案.md](./信任者消费助手改造方案.md)
-- AI 可信评测脚本：`scripts/ai_eval.ps1`
+- AI 可度量评测报告：`docs/ai-eval.md`（原始数据 `docs/ai-eval-run.json`，复现脚本 `scripts/ai_eval.cjs`）
+- 限流验证脚本：`scripts/check_rate_limit.cjs`
+- 演示数据生成器：`scripts/gen_seed_demo.cjs`（生成 `sql/seed_demo.sql`）

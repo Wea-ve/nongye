@@ -13,7 +13,8 @@
 
     <div class="t-body" v-loading="loading">
       <!-- 助手 Tip 横条：未注册时点击弹出注册表单，已注册进入助手 -->
-      <el-card v-if="home?.tip" shadow="never" class="t-card home-tip"
+      <el-card
+v-if="home?.tip" shadow="never" class="t-card home-tip"
                @click="onTipClick">
         <span class="tip-ico">💡</span>
         <span class="tip-text">{{ home.tip }}</span>
@@ -49,7 +50,8 @@
       <el-card shadow="never" class="t-card">
         <template #header>🌾 我的信任清单</template>
         <div v-if="home?.follows?.length" class="follow-list">
-          <div v-for="(f, i) in home.follows" :key="i" class="follow-item"
+          <div
+v-for="(f, i) in home.follows" :key="i" class="follow-item"
                :class="{ 'follow-link': f.traceCode }" @click="openTraceCode(f.traceCode)">
             <div class="follow-main">
               <span class="follow-target">你关注 {{ f.targetName }}</span>
@@ -74,7 +76,8 @@
               </div>
               <div class="growing-right">
                 <span v-if="g.expectDate" class="growing-date">预计 {{ g.expectDate }}</span>
-                <el-switch v-model="g.notifyEnabled" size="small" active-text="🔔 上市提醒我"
+                <el-switch
+v-model="g.notifyEnabled" size="small" active-text="🔔 上市提醒我"
                            @change="toggleNotify(g)" />
               </div>
             </div>
@@ -173,7 +176,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import http, { type ApiError } from '../../api/http'

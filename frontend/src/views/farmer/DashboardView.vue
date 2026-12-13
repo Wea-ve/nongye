@@ -14,13 +14,17 @@
     <el-card shadow="never" class="trust-card">
       <template #header>🛡️ 信任经营（消费者侧真实反馈）</template>
       <div class="stat-grid">
-        <StatCard :value="d.followers || 0" label="信任者数（关注我）" icon="👥"
+        <StatCard
+:value="d.followers || 0" label="信任者数（关注我）" icon="👥"
                   color="linear-gradient(135deg, #26a69a, #00796b)" />
-        <StatCard :value="`${d.repurchaseRate || 0}%`" label="复购率（2 次以上订阅）" icon="🔁"
+        <StatCard
+:value="`${d.repurchaseRate || 0}%`" label="复购率（2 次以上订阅）" icon="🔁"
                   color="linear-gradient(135deg, #42a5f5, #1565c0)" />
-        <StatCard :value="`${d.avgCloseHours || 0}h`" label="售后闭环时长（首响）" icon="⏱️"
+        <StatCard
+:value="`${d.avgCloseHours || 0}h`" label="售后闭环时长（首响）" icon="⏱️"
                   color="linear-gradient(135deg, #ffa726, #ef6c00)" />
-        <StatCard :value="d.promiseCount || 0" label="已公示信任承诺" icon="🤝"
+        <StatCard
+:value="d.promiseCount || 0" label="已公示信任承诺" icon="🤝"
                   color="linear-gradient(135deg, #66bb6a, #2e7d32)" />
       </div>
       <div class="trust-tip">

@@ -3,7 +3,8 @@
     <div class="page-head"><div class="page-title">发货出库</div></div>
 
     <el-card shadow="never">
-      <el-alert type="info" :closable="false" style="margin-bottom: 12px"
+      <el-alert
+type="info" :closable="false" style="margin-bottom: 12px"
                 title="仅已入库的批次可以出库；出库信息将写入溯源流转链路，消费者扫码可见" />
       <el-table :data="list" v-loading="loading">
         <el-table-column prop="batchNo" label="批次号" min-width="170" />
@@ -31,7 +32,8 @@
     </el-card>
 
     <el-dialog v-model="visible" title="发货出库" width="460px">
-      <el-alert type="info" :closable="false" style="margin-bottom: 14px"
+      <el-alert
+type="info" :closable="false" style="margin-bottom: 14px"
                 :title="`批次：${row?.batchNo} · ${row?.cropName}`" />
       <el-form label-width="90px">
         <el-form-item label="出库数量" required>

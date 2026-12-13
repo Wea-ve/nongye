@@ -9,7 +9,8 @@
 
       <div class="login-card">
         <div class="role-tabs">
-          <div v-for="(r, key) in roleMap" :key="key" class="role-tab"
+          <div
+v-for="(r, key) in roleMap" :key="key" class="role-tab"
                :class="{ active: form.role === key }" @click="switchRole(key)">
             <span class="tab-icon">{{ r.icon }}</span>{{ r.name }}
           </div>
@@ -26,7 +27,8 @@
               </el-input>
             </el-form-item>
             <el-form-item>
-              <el-input v-model="form.password" size="large" type="password" show-password
+              <el-input
+v-model="form.password" size="large" type="password" show-password
                         placeholder="请输入密码" autocomplete="current-password" @keyup.enter="onLogin">
                 <template #prefix>🔒</template>
               </el-input>
@@ -38,7 +40,7 @@
 
       <div class="card-foot">
         <div class="slogan">从田间到餐桌 · 每一步都可信</div>
-        <div class="test-tip">测试账号：farmer01 / dealer01 / admin　密码均为 123456</div>
+        <div class="test-tip">测试账号：farmer01 / dealer01 / admin，密码均为 123456</div>
         <div class="consumer-entry">
           <router-link to="/assistant" class="entry-link">🛡️ 消费助手</router-link>
           <span class="mx">·</span>

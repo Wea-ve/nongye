@@ -13,7 +13,8 @@
       <el-card shadow="never" class="t-card">
         <template #header>🔍 投诉进度查询</template>
         <div style="display: flex; gap: 10px; flex-wrap: wrap">
-          <el-input v-model="keyword" placeholder="输入手机号或查询码" clearable
+          <el-input
+v-model="keyword" placeholder="输入手机号或查询码" clearable
                     style="max-width: 320px" @keyup.enter="load">
             <template #prefix>🔑</template>
           </el-input>
@@ -21,10 +22,12 @@
         </div>
       </el-card>
 
-      <el-alert v-if="justSubmitted" type="success" :closable="false" show-icon class="t-card"
+      <el-alert
+v-if="justSubmitted" type="success" :closable="false" show-icon class="t-card"
                 :title="`投诉提交成功！查询码 ${keyword} ，请截图保存，后续凭此查询进度`" />
 
-      <el-empty v-if="!loading && searched && !list.length"
+      <el-empty
+v-if="!loading && searched && !list.length"
                 description="没有查到相关投诉，请确认手机号或查询码是否正确" />
 
       <el-card v-for="c in list" :key="c.id" shadow="never" class="t-card">
@@ -79,7 +82,8 @@
 
         <!-- 处理中：消费者确认 -->
         <template v-if="c.status === 'PROCESSING'">
-          <el-alert type="info" :closable="false" style="margin-top: 12px"
+          <el-alert
+type="info" :closable="false" style="margin-top: 12px"
                     title="管理员已回复，如问题已解决，请填写查询码并确认反馈以关闭工单" />
           <div style="display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap">
             <el-input v-model="confirmCode" placeholder="查询码" style="max-width: 160px" />
@@ -89,7 +93,8 @@
         </template>
 
         <!-- 待处理提示 -->
-        <el-alert v-if="c.status === 'PENDING'" type="warning" :closable="false" style="margin-top: 12px"
+        <el-alert
+v-if="c.status === 'PENDING'" type="warning" :closable="false" style="margin-top: 12px"
                   title="工作人员会尽快处理，请耐心等待" />
       </el-card>
     </div>

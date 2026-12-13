@@ -12,7 +12,8 @@
       <div class="topbar-right">
         <div class="clock">{{ clock }}</div>
         <!-- 管理员专属：待处理投诉提醒铃铛（超时升级=角标红色 pulse 动画） -->
-        <el-badge v-if="isAdmin" :value="pendingTotal" :hidden="pendingTotal === 0" class="bell"
+        <el-badge
+v-if="isAdmin" :value="pendingTotal" :hidden="pendingTotal === 0" class="bell"
                   :class="{ shake: bellShake, overtime: overtimeCount > 0 }">
           <el-button text @click="goPending">
             <el-icon :size="20"><Bell /></el-icon>
@@ -56,7 +57,8 @@
             </div>
           </div>
           <nav class="drawer-menu">
-            <div v-for="item in menus" :key="item.path"
+            <div
+v-for="item in menus" :key="item.path"
                  class="menu-item" :class="{ active: isActive(item) }"
                  @click="go(item)">
               <span class="menu-icon">{{ item.icon }}</span>
@@ -85,7 +87,8 @@
             <el-avatar :size="64" :src="auth.user.avatar || undefined">
               {{ (auth.user.realName || auth.user.username || '?').slice(0, 1) }}
             </el-avatar>
-            <el-upload :show-file-list="false" :auto-upload="false" accept=".png,.jpg,.jpeg,.gif"
+            <el-upload
+:show-file-list="false" :auto-upload="false" accept=".png,.jpg,.jpeg,.gif"
                        :on-change="onAvatarChange">
               <el-button size="small">更换头像</el-button>
             </el-upload>

@@ -20,7 +20,8 @@
               </template>
             </el-input>
           </el-form-item>
-          <el-alert v-if="batch" type="success" :closable="false" style="margin-bottom: 16px"
+          <el-alert
+v-if="batch" type="success" :closable="false" style="margin-bottom: 16px"
                     :title="`已关联批次：${batch.cropName}（${batch.batchNo}）`" />
           <el-form-item label="投诉人" required><el-input v-model="form.complainant" /></el-form-item>
           <el-form-item label="手机号"><el-input v-model="form.phone" placeholder="用于查询处理进度" /></el-form-item>
@@ -30,7 +31,8 @@
             </el-select>
           </el-form-item>
           <el-form-item label="内容" required>
-            <el-input v-model="form.content" type="textarea" :rows="4"
+            <el-input
+v-model="form.content" type="textarea" :rows="4"
                       placeholder="请描述您遇到的问题（变质、缺斤少两、信息不实等）" />
           </el-form-item>
           <el-form-item>

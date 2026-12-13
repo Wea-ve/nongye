@@ -6,6 +6,7 @@ import org.example.nongye.common.ApiException;
 import org.example.nongye.common.ApiResult;
 import org.example.nongye.entity.*;
 import org.example.nongye.mapper.*;
+import org.example.nongye.service.TraceChainService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,8 @@ public class ApiTraceController {
     private ComplaintMapper complaintMapper;
     @Autowired
     private ScanLogMapper scanLogMapper;
+    @Autowired
+    private TraceChainService traceChainService;
     @Autowired
     private org.example.nongye.service.TrustScoreService trustScoreService;
     @Autowired
@@ -78,6 +81,8 @@ public class ApiTraceController {
         List<DetectionReport> reports = reportMapper.selectByBatchId(batch.getId());
         data.put("logs", logs);
         data.put("records", records);
+        // 哈希链校验：流转记录是否被改动（防篡改）
+        data.put("chain", traceChainService.verify(batch.getId()));
         data.put("reports", reports);
         // 可信徽章：流转节点数
         data.put("nodeCount", traceRecordMapper.countByBatchId(batch.getId()));

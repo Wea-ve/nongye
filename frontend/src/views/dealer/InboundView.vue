@@ -4,7 +4,8 @@
 
     <el-card shadow="never">
       <div class="toolbar">
-        <el-input v-model="traceCode" placeholder="输入溯源码查询批次" clearable style="width: 280px"
+        <el-input
+v-model="traceCode" placeholder="输入溯源码查询批次" clearable style="width: 280px"
                   @keyup.enter="query">
           <template #prefix>🔖</template>
         </el-input>

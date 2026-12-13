@@ -13,6 +13,7 @@ import org.example.nongye.mapper.DetectionReportMapper;
 import org.example.nongye.mapper.FarmingLogMapper;
 import org.example.nongye.mapper.ScanLogMapper;
 import org.example.nongye.mapper.SysUserMapper;
+import org.example.nongye.service.TraceChainService;
 import org.example.nongye.mapper.TraceRecordMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +45,8 @@ public class ApiAdminController {
     private DetectionReportMapper reportMapper;
     @Autowired
     private TraceRecordMapper traceRecordMapper;
+    @Autowired
+    private TraceChainService traceChainService;
     @Autowired
     private ScanLogMapper scanLogMapper;
     @Autowired
@@ -251,9 +254,30 @@ public class ApiAdminController {
         current(session);
         Map<String, Object> data = new HashMap<>();
         if (traceCode != null && !traceCode.trim().isEmpty()) {
-            data.put("batch", batchMapper.selectByTraceCode(traceCode.trim()));
+            org.example.nongye.entity.CropBatch batch = batchMapper.selectByTraceCode(traceCode.trim());
+            data.put("batch", batch);
+            if (batch != null) {
+                data.put("chain", traceChainService.verify(batch.getId()));
+            }
         }
         return ApiResult.ok(data);
+    }
+
+    /** 历史流转记录补链（仅补 record_hash 为空的记录，不覆盖已有哈希） */
+    @PostMapping("/trace/chain-backfill")
+    public ApiResult<Map<String, Object>> chainBackfill(@RequestParam Long batchId, HttpSession session) {
+        current(session);
+        Map<String, Object> data = new HashMap<>();
+        data.put("fixed", traceChainService.backfill(batchId));
+        data.put("chain", traceChainService.verify(batchId));
+        return ApiResult.ok(data);
+    }
+
+    /** 单独校验某批次哈希链 */
+    @GetMapping("/trace/chain-verify")
+    public ApiResult<Map<String, Object>> chainVerify(@RequestParam Long batchId, HttpSession session) {
+        current(session);
+        return ApiResult.ok(traceChainService.verify(batchId));
     }
 
     @GetMapping("/scan-stats")

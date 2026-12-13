@@ -24,7 +24,8 @@
 
       <template v-else-if="d.batch">
         <!-- 成功提交投诉提示 -->
-        <el-alert v-if="justComplained" type="success" :closable="false" show-icon class="t-card"
+        <el-alert
+v-if="justComplained" type="success" :closable="false" show-icon class="t-card"
                   :title="`投诉已提交！您的查询码为 ${$route.query.cid}，可用手机号或查询码在「投诉查询」页跟踪进度`" />
 
         <!-- Hero 卡片 -->
@@ -62,7 +63,8 @@
           </div>
           <div class="rel-right">
             <span class="rel-stat">本批 <b>{{ d.nodeCount || 0 }}</b> 个可信节点</span>
-            <el-button size="small" round :type="d.following?.farmerFollowed ? 'info' : 'success'"
+            <el-button
+size="small" round :type="d.following?.farmerFollowed ? 'info' : 'success'"
                        @click="followFarmer">
               {{ d.following?.farmerFollowed ? '已关注农场' : '+ 关注农场' }}
             </el-button>
@@ -72,7 +74,8 @@
         <!-- 决策翻译：该不该买 / 要注意什么 / 怎么存 -->
         <el-card shadow="never" class="t-card decision-card" v-if="d.decision">
           <div class="dc-head">
-            <el-tag effect="dark" size="large"
+            <el-tag
+effect="dark" size="large"
                     :type="d.decision.level === 'GREEN' ? 'success' : d.decision.level === 'YELLOW' ? 'warning' : 'danger'">
               {{ d.decision.verdict }}
             </el-tag>
@@ -110,7 +113,8 @@
           <template v-if="d.promise && d.promise.judgments?.length">
             <div class="pm-list">
               <div v-for="j in d.promise.judgments" :key="j.promise.id" class="pm-item">
-                <el-tag size="small" effect="dark"
+                <el-tag
+size="small" effect="dark"
                         :type="j.judgment === 'FULFILLED' ? 'success' : j.judgment === 'FAILED' ? 'danger' : 'info'">
                   {{ j.judgment === 'FULFILLED' ? '已兑现' : j.judgment === 'FAILED' ? '未兑现' : '待核验' }}
                 </el-tag>
@@ -131,7 +135,8 @@
             <div class="gauge-box">
               <svg viewBox="0 0 120 120" width="132" height="132">
                 <circle cx="60" cy="60" r="52" class="g-bg" />
-                <circle cx="60" cy="60" r="52" class="g-val" :class="'g-' + d.trust.level"
+                <circle
+cx="60" cy="60" r="52" class="g-val" :class="'g-' + d.trust.level"
                         :stroke-dasharray="RING_C" :stroke-dashoffset="gaugeOffset"
                         transform="rotate(-90 60 60)" />
               </svg>
@@ -150,7 +155,8 @@
                   <div class="t-item-head" @click="toggleItem(it.key)">
                     <span class="lv-dot" :class="'dot-' + it.level"></span>
                     <span class="t-label">{{ it.label }}</span>
-                    <span class="t-bar"><span class="t-bar-in" :class="'bar-' + it.level"
+                    <span class="t-bar"><span
+class="t-bar-in" :class="'bar-' + it.level"
                                              :style="{ width: (it.score / it.max * 100) + '%' }"></span></span>
                     <span class="t-score">{{ it.score }}/{{ it.max }}</span>
                     <span class="t-arrow" :class="{ open: openItem === it.key }">▾</span>
@@ -183,10 +189,19 @@
 
         <!-- 流转链路 -->
         <el-card shadow="never" class="t-card flow-card" v-if="d.records?.length">
-          <template #header>🔄 全链路流转（{{ d.records.length }} 个节点）</template>
+          <template #header>
+            <span>🔄 全链路流转（{{ d.records.length }} 个节点）</span>
+            <el-tag
+v-if="d.chain" size="small" effect="dark" :type="d.chain.ok ? 'success' : 'danger'"
+                    class="chain-badge" :title="chainTip">
+              ⛓ {{ d.chain.ok ? '链式校验通过' : '链式校验异常' }}
+            </el-tag>
+          </template>
           <el-timeline>
-            <el-timeline-item v-for="r in d.records" :key="r.id"
-                              :color="traceTypeMap[r.type]?.color" :hollow="false">
+            <el-timeline-item
+v-for="r in d.records" :key="r.id"
+                              :color="chainNode(r) ? (chainNode(r)!.ok ? '#2e9e5b' : '#e04f4f') : traceTypeMap[r.type]?.color"
+                              :hollow="false">
               <div class="flow-item">
                 <el-tag size="small" effect="dark" :color="traceTypeMap[r.type]?.color" style="border: none">
                   {{ traceTypeMap[r.type]?.text || r.type }}
@@ -195,17 +210,28 @@
                 <span v-if="r.quantity" class="flow-meta">数量 {{ r.quantity }} 斤</span>
                 <span v-if="r.location" class="flow-meta">📍 {{ r.location }}</span>
                 <span class="flow-time">{{ fmtTime(r.operateTime) }}</span>
+                <span v-if="chainNode(r)" class="flow-meta chain-digest" :class="chainNode(r)!.ok ? 'ok' : 'bad'">
+                  ⛓ {{ chainNode(r)!.ok ? '已上链' : '校验失败' }} {{ chainNode(r)!.digest }}
+                </span>
                 <div v-if="r.remark" class="flow-remark">{{ r.remark }}</div>
+                <div v-if="chainNode(r) && !chainNode(r)!.ok" class="flow-remark bad">
+                  ⚠ {{ chainNode(r)!.reason }}
+                </div>
               </div>
             </el-timeline-item>
           </el-timeline>
+          <div v-if="d.chain" class="chain-note">
+            校验方式：每条流转记录入链时计算 SHA-256（业务字段 + 上一条哈希），任一条被改动都会使后续整链校验失败。
+            已上链 {{ d.chain.hashed }} / {{ d.chain.total }} 条<template v-if="d.chain.legacy">，{{ d.chain.legacy }} 条为历史记录（未上链）</template>。
+          </div>
         </el-card>
 
         <!-- 农事记录 -->
         <el-card shadow="never" class="t-card log-card">
           <template #header>📓 农事记录（{{ d.logs?.length || 0 }} 条）</template>
           <el-timeline v-if="d.logs?.length">
-            <el-timeline-item v-for="l in d.logs" :key="l.id" :timestamp="fmtDate(l.logDate)"
+            <el-timeline-item
+v-for="l in d.logs" :key="l.id" :timestamp="fmtDate(l.logDate)"
                               :color="logTypeMap[l.logType]?.color">
               <div class="flow-item">
                 <el-tag size="small" effect="plain">{{ logTypeMap[l.logType]?.text || l.logType }}</el-tag>
@@ -240,7 +266,8 @@
         <!-- AI 体检报告 -->
         <el-card shadow="never" class="t-card health-card">
           <template #header>🩺 AI 批次体检报告</template>
-          <div v-if="healthLoading" v-loading="true" element-loading-text="正在汇总检测报告与农事记录，生成体检报告…"
+          <div
+v-if="healthLoading" v-loading="true" element-loading-text="正在汇总检测报告与农事记录，生成体检报告…"
                element-loading-background="rgba(255,255,255,.85)">
             <div style="min-height: 96px"></div>
           </div>
@@ -268,7 +295,8 @@
 
     <!-- 投诉弹窗 -->
     <el-dialog v-model="complaintVisible" title="投诉反馈" width="480px">
-      <el-alert type="info" :closable="false" style="margin-bottom: 14px"
+      <el-alert
+type="info" :closable="false" style="margin-bottom: 14px"
                 :title="`投诉对象：${d.batch?.cropName}（${d.batch?.batchNo}）`" />
       <el-form label-width="80px">
         <el-form-item label="投诉人" required><el-input v-model="cForm.complainant" /></el-form-item>
@@ -279,7 +307,8 @@
           </el-select>
         </el-form-item>
         <el-form-item label="内容" required>
-          <el-input v-model="cForm.content" type="textarea" :rows="4"
+          <el-input
+v-model="cForm.content" type="textarea" :rows="4"
                     placeholder="请描述您遇到的问题（变质、缺斤少两、信息不实等）" />
         </el-form-item>
       </el-form>
@@ -301,7 +330,7 @@ import { ElMessage } from 'element-plus'
 import http, { type ApiError } from '../../api/http'
 import AiChat from '../../components/AiChat.vue'
 import { complaintTypeMap, fmtDate, fmtTime, logTypeMap, traceTypeMap } from '../../utils'
-import type { ComplaintSubmitResult, HealthReportData, TraceDetailData } from '../../types'
+import type { ComplaintSubmitResult, HealthReportData, TraceChainNode, TraceDetailData, TraceRecord } from '../../types'
 
 const route = useRoute()
 const router = useRouter()
@@ -311,6 +340,19 @@ const error = ref<string>('')
 const saving = ref<boolean>(false)
 const complaintVisible = ref<boolean>(false)
 const justComplained = computed<boolean>(() => route.query.complained === '1')
+
+/** 哈希链节点索引：按记录 id 快速查上链状态 */
+const chainMap = computed<Record<number, TraceChainNode>>(() => {
+  const m: Record<number, TraceChainNode> = {}
+  for (const n of d.value.chain?.nodes ?? []) m[n.id] = n
+  return m
+})
+const chainNode = (r: TraceRecord): TraceChainNode | undefined => chainMap.value[r.id]
+const chainTip = computed<string>(() => {
+  const c = d.value.chain
+  if (!c) return ''
+  return `${c.algorithm}｜已上链 ${c.hashed}/${c.total} 条` + (c.brokenReason ? `｜${c.brokenReason}` : '')
+})
 const cForm = reactive({ complainant: '', phone: '', type: 'QUALITY', content: '' })
 
 async function load(): Promise<void> {
@@ -464,6 +506,11 @@ async function genHealthReport(): Promise<void> {
 .flow-meta { margin-left: 10px; color: #666; font-size: 13px; }
 .flow-time { margin-left: 10px; color: #999; font-size: 12.5px; }
 .flow-remark { color: #777; font-size: 13px; margin-top: 2px; }
+.chain-badge { margin-left: 10px; }
+.chain-digest { font-family: Consolas, monospace; font-size: 12px; }
+.chain-digest.ok { color: #2e9e5b; }
+.chain-digest.bad, .flow-remark.bad { color: #e04f4f; }
+.chain-note { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e4efe5; color: #8a9a8f; font-size: 12.5px; line-height: 1.7; }
 .report-row {
   display: flex; justify-content: space-between; align-items: center;
   padding: 12px 4px; border-bottom: 1px dashed #e4efe5;

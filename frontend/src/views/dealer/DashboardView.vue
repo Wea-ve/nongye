@@ -9,10 +9,12 @@
       <StatCard :value="d.involvedCount" label="经手批次" icon="🚚" color="linear-gradient(135deg, #8e24aa, #6a1b9a)" />
     </div>
 
-    <el-alert v-if="(d.staleOutbound || 0) > 0" type="warning" show-icon :closable="false"
+    <el-alert
+v-if="(d.staleOutbound || 0) > 0" type="warning" show-icon :closable="false"
               style="margin-top: 16px"
               :title="`有 ${d.staleOutbound} 个批次入库超过 48 小时仍未出库，请尽快安排发货，避免影响新鲜度与农户承诺`" />
-    <el-alert v-else type="success" show-icon :closable="false" style="margin-top: 16px"
+    <el-alert
+v-else type="success" show-icon :closable="false" style="margin-top: 16px"
               title="周转正常：无超 48 小时未出库的批次" />
 
     <el-card shadow="never" style="margin-top: 16px">

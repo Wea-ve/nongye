@@ -7,7 +7,8 @@
 
     <el-card shadow="never">
       <div class="toolbar">
-        <el-input v-model="keyword" placeholder="搜索批次号 / 作物名" clearable style="width: 240px"
+        <el-input
+v-model="keyword" placeholder="搜索批次号 / 作物名" clearable style="width: 240px"
                   @keyup.enter="load" @clear="load">
           <template #prefix><el-icon><Search /></el-icon></template>
         </el-input>
@@ -61,7 +62,8 @@
 
     <!-- 采收登记 -->
     <el-dialog v-model="harvestVisible" title="采收登记（生成溯源码）" width="440px">
-      <el-alert type="info" :closable="false" style="margin-bottom: 14px"
+      <el-alert
+type="info" :closable="false" style="margin-bottom: 14px"
                 :title="`批次：${harvestBatch?.batchNo} · ${harvestBatch?.cropName}`" />
       <el-form label-width="90px">
         <el-form-item label="采收日期" required>
@@ -82,7 +84,8 @@
     <!-- 溯源码 -->
     <el-dialog v-model="qrVisible" title="批次溯源码" width="340px" align-center>
       <div style="text-align: center">
-        <img v-if="qrBatch?.traceCode" :src="`/qrcode?code=${qrBatch.traceCode}`"
+        <img
+v-if="qrBatch?.traceCode" :src="`/qrcode?code=${qrBatch.traceCode}`"
              alt="溯源二维码" style="width: 220px; height: 220px" />
         <div style="margin-top: 10px; font-size: 15px; font-weight: 600; letter-spacing: 1px">
           {{ qrBatch?.traceCode }}

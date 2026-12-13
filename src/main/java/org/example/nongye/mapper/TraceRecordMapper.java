@@ -54,10 +54,14 @@ public interface TraceRecordMapper {
             "ORDER BY t.operate_time DESC")
     List<TraceRecord> selectByUserAndType(@Param("userId") Long userId, @Param("type") String type);
 
-    @Insert("INSERT INTO trace_record (batch_id, from_user, to_user, type, quantity, location, remark) " +
-            "VALUES (#{batchId}, #{fromUser}, #{toUser}, #{type}, #{quantity}, #{location}, #{remark})")
+    @Insert("INSERT INTO trace_record (batch_id, from_user, to_user, type, quantity, location, remark, operate_time, prev_hash, record_hash) " +
+            "VALUES (#{batchId}, #{fromUser}, #{toUser}, #{type}, #{quantity}, #{location}, #{remark}, #{operateTime}, #{prevHash}, #{recordHash})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(TraceRecord record);
+
+    @Update("UPDATE trace_record SET prev_hash = #{prevHash}, record_hash = #{recordHash} WHERE id = #{id}")
+    int updateChain(@Param("id") Long id, @Param("prevHash") String prevHash, @Param("recordHash") String recordHash);
+
 
     /**
      * 按批次号/作物名模糊搜索流转记录

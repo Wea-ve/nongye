@@ -515,6 +515,7 @@ public class AgentService {
         boolean exists = toolsUsed.stream().anyMatch(t -> label.equals(t.get("label")));
         if (!exists) {
             Map<String, String> used = new HashMap<>();
+            used.put("name", name);
             used.put("label", label);
             used.put("summary", summary);
             toolsUsed.add(used);

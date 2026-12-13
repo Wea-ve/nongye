@@ -11,6 +11,7 @@ import org.example.nongye.entity.TraceRecord;
 import org.example.nongye.mapper.CropBatchMapper;
 import org.example.nongye.mapper.DetectionReportMapper;
 import org.example.nongye.mapper.FarmingLogMapper;
+import org.example.nongye.service.TraceChainService;
 import org.example.nongye.mapper.TraceRecordMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +37,8 @@ public class ApiDealerController {
 
     @Autowired
     private CropBatchMapper batchMapper;
+    @Autowired
+    private TraceChainService chainService;
     @Autowired
     private TraceRecordMapper traceRecordMapper;
     @Autowired
@@ -138,6 +141,7 @@ public class ApiDealerController {
         record.setQuantity(quantity);
         record.setLocation(user.getAddress());
         record.setRemark("经销商收货入库");
+        chainService.seal(record);
         traceRecordMapper.insert(record);
         log.info("经销商[{}]入库批次[{}] 数量：{} 斤", user.getUsername(), batch.getBatchNo(), quantity);
         return ApiResult.ok();
@@ -196,6 +200,7 @@ public class ApiDealerController {
         record.setQuantity(quantity);
         record.setLocation(location);
         record.setRemark("发往：" + toName);
+        chainService.seal(record);
         traceRecordMapper.insert(record);
         // 全平台出库总量 ≥ 入库总量时，批次售罄
         BigDecimal totalIn = traceRecordMapper.sumQuantityByBatchAndType(batchId, "INBOUND");

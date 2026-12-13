@@ -40,7 +40,8 @@
             </div>
             <div class="invite-profile-row">
               <span class="invite-label">身份</span>
-              <el-tag size="small" effect="plain"
+              <el-tag
+size="small" effect="plain"
                       :type="data.inviter.role === 'FARMER' ? 'success' : 'info'">
                 {{ data.inviter.role === 'FARMER' ? '农户' : '管理员' }}
               </el-tag>
@@ -118,7 +119,8 @@
               <el-input v-model="form.code" placeholder="选填，后续扩展" clearable />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" size="large" style="width: 100%"
+              <el-button
+type="primary" size="large" style="width: 100%"
                          :loading="submitting" @click="submit">
                 🤝 成为信任者
               </el-button>

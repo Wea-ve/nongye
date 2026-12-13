@@ -7,7 +7,8 @@
 
     <el-card shadow="never">
       <div class="toolbar">
-        <el-input v-model="keyword" placeholder="搜索投诉人 / 手机号 / 作物" clearable style="width: 240px"
+        <el-input
+v-model="keyword" placeholder="搜索投诉人 / 手机号 / 作物" clearable style="width: 240px"
                   @keyup.enter="load" @clear="load">
           <template #prefix><el-icon><Search /></el-icon></template>
         </el-input>
@@ -58,7 +59,8 @@
     <el-dialog v-model="replyVisible" width="560px" :title="`处理工单 #${row?.id}`">
       <template v-if="row">
         <!-- 已关闭：办结横幅 + 全程信息展示 -->
-        <el-alert v-if="row.status === 'CLOSED'" type="success" :closable="false" show-icon
+        <el-alert
+v-if="row.status === 'CLOSED'" type="success" :closable="false" show-icon
                   title="✅ 该工单已办结" style="margin-bottom: 14px" />
 
         <el-descriptions :column="2" border size="small" style="margin-bottom: 14px">
@@ -87,7 +89,8 @@
         <template v-if="row.status === 'PENDING'">
           <el-alert v-if="row.overdue === 1" type="error" :closable="false" show-icon title="该工单已自动升级管理员紧急处理，请优先回复！" style="margin-bottom:12px" />
           <el-divider content-position="left">回复工单</el-divider>
-          <el-input v-model="replyText" type="textarea" :rows="3"
+          <el-input
+v-model="replyText" type="textarea" :rows="3"
                     placeholder="填写处理方案，提交后工单转为「处理中」，等待消费者确认" />
           <div style="text-align: right; margin-top: 12px">
             <el-button type="primary" :loading="saving" @click="submitReply('PROCESSING')">
@@ -100,9 +103,11 @@
         <template v-else-if="row.status === 'PROCESSING'">
           <el-alert v-if="row.overdue === 1" type="error" :closable="false" show-icon title="该工单已自动升级管理员紧急处理，请优先回复！" style="margin-bottom:12px" />
           <el-divider content-position="left">办结工单</el-divider>
-          <el-alert type="info" :closable="false" show-icon style="margin-bottom: 12px"
+          <el-alert
+type="info" :closable="false" show-icon style="margin-bottom: 12px"
                     title="已回复，等待消费者确认；也可直接办结关闭本工单" />
-          <el-input v-model="replyText" type="textarea" :rows="2"
+          <el-input
+v-model="replyText" type="textarea" :rows="2"
                     placeholder="如需补充处理方案再填写（可选）" />
           <div style="text-align: right; margin-top: 12px">
             <el-button type="success" :loading="saving" @click="submitReply('CLOSED')">回复并关闭工单</el-button>
@@ -110,7 +115,8 @@
         </template>
 
         <!-- 已关闭：无表单 -->
-        <el-alert v-else type="info" :closable="false"
+        <el-alert
+v-else type="info" :closable="false"
                   title="工单已关闭，回复表单已隐藏。如消费者对处理结果满意，会在此显示确认反馈。" />
       </template>
     </el-dialog>

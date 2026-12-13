@@ -20,7 +20,8 @@
       </div>
     </div>
 
-    <el-alert type="info" :closable="false" show-icon style="margin-bottom: 14px"
+    <el-alert
+type="info" :closable="false" show-icon style="margin-bottom: 14px"
               title="这里只显示你名下批次的投诉。承诺 24 小时内首次回复，超时将自动升级为平台介入并影响可信评分。回复后消费者可在「投诉查询」页凭查询码查看。" />
 
     <el-card shadow="never">
@@ -79,7 +80,8 @@
         <span class="reply-crop">{{ current?.cropName }} · {{ typeText(current?.type || '') }}</span>
       </div>
       <div class="reply-content">消费者反馈：{{ current?.content }}</div>
-      <el-input v-model="replyText" type="textarea" :rows="4" maxlength="300" show-word-limit
+      <el-input
+v-model="replyText" type="textarea" :rows="4" maxlength="300" show-word-limit
                 placeholder="请说明核实结果与处理方案，例如：已核实为运输挤压，可全额退款，请联系 138xxxx" />
       <template #footer>
         <el-button @click="replyVisible = false">取消</el-button>

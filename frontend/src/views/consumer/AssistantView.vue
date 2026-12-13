@@ -35,7 +35,8 @@
         <el-card shadow="never" class="t-card">
           <template #header>🛒 常购清单</template>
           <div v-if="subscriptions.length" class="sub-list">
-            <div v-for="(s, i) in subscriptions" :key="i" class="sub-item"
+            <div
+v-for="(s, i) in subscriptions" :key="i" class="sub-item"
                  :class="{ 'sub-link': s.traceCode }" @click="openTrace(s)">
               <span class="sub-crop">{{ s.cropName }}</span>
               <span v-if="s.nextDate" class="sub-next">下次 {{ s.nextDate }}</span>
@@ -126,7 +127,8 @@
             <el-tooltip content="拍照或上传图片，AI 先识别再结合批次数据回答" placement="top">
               <el-button class="img-btn" size="large" :disabled="loading" @click="fileEl?.click()">📷</el-button>
             </el-tooltip>
-            <el-input v-model="input" placeholder="问我：这箱菜怎么存？什么时候再买？"
+            <el-input
+v-model="input" placeholder="问我：这箱菜怎么存？什么时候再买？"
                       :disabled="loading" @keyup.enter="send" clearable
                       size="large" />
             <el-button type="primary" size="large" :loading="loading" @click="send">发送</el-button>

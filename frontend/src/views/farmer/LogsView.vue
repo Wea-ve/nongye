@@ -26,7 +26,8 @@
         <el-table-column prop="content" label="备注" min-width="160" show-overflow-tooltip />
         <el-table-column label="操作" width="100" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" text type="primary"
+            <el-button
+size="small" text type="primary"
                        @click="$router.push(`/farmer/batch/${row.batchId}/logs`)">详情</el-button>
           </template>
         </el-table-column>

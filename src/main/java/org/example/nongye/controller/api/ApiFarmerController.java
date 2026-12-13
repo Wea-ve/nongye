@@ -15,6 +15,7 @@ import org.example.nongye.mapper.CropBatchMapper;
 import org.example.nongye.mapper.DetectionReportMapper;
 import org.example.nongye.mapper.FarmerKpiMapper;
 import org.example.nongye.mapper.FarmingLogMapper;
+import org.example.nongye.service.TraceChainService;
 import org.example.nongye.mapper.TraceRecordMapper;
 import org.example.nongye.mapper.TrustPromiseMapper;
 import org.example.nongye.service.TrustPromiseService;
@@ -54,6 +55,8 @@ public class ApiFarmerController {
     private FarmingLogMapper farmingLogMapper;
     @Autowired
     private TraceRecordMapper traceRecordMapper;
+    @Autowired
+    private TraceChainService chainService;
     @Autowired
     private DetectionReportMapper reportMapper;
     @Autowired
@@ -243,6 +246,7 @@ public class ApiFarmerController {
         record.setQuantity(weight);
         record.setLocation(batch.getLandLocation());
         record.setRemark("农户采收");
+        chainService.seal(record);
         traceRecordMapper.insert(record);
 
         return ApiResult.ok(batchMapper.selectById(id));

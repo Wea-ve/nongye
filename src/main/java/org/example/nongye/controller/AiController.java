@@ -47,6 +47,9 @@ public class AiController {
     private AgentService agentService;
     @Autowired
     private AiSafetyService safetyService;
+
+    @Autowired
+    private org.example.nongye.service.AiRateLimiter rateLimiter;
     @Autowired
     private ConsumerService consumerService;
 
@@ -204,6 +207,15 @@ public class AiController {
         Map<String, Object> out = new HashMap<>();
         List<Map<String, Object>> sources = new ArrayList<>();
 
+        // 限流：单会话每分钟/每日上限，超限直接回提示，不消耗模型额度
+        String limited = rateLimiter.acquire(sessionId);
+        if (limited != null) {
+            out.put("reply", limited);
+            out.put("tools", new ArrayList<>());
+            out.put("sources", sources);
+            return out;
+        }
+
         // 输入安全校验：提示注入、超长、造假/规避检测请求
         String blocked = safetyService.checkInput(question);
         if (blocked != null) {
@@ -224,7 +236,9 @@ public class AiController {
             Long batchId = batch != null ? batch.getId() : null;
             Map<String, Object> agentResult = agentService.chat(batchId, sessionId, enriched, consumerId, sink);
             sources.addAll((List<Map<String, Object>>) agentResult.getOrDefault("sources", List.of()));
-            out.put("reply", safetyService.guardOutput(String.valueOf(agentResult.get("reply"))));
+            String reply = safetyService.guardOutput(String.valueOf(agentResult.get("reply")));
+            rateLimiter.record(sessionId, question, reply);
+            out.put("reply", reply);
             out.put("tools", agentResult.get("tools"));
             out.put("sources", sources);
             return out;
