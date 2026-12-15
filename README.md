@@ -22,12 +22,19 @@
 | AI 助手 | 单批次一次性问答 | **信任者长期上下文**：邀请码注册建档 → 关注农场/批次 → 常购订阅 → 助手注入消费者身份与历史事件，可用工具查询"我常买什么""上次那个批次怎么样" |
 | 数据防篡改 | 记录存库，可被直接改库 | **流转哈希链**：每条流转记录 `record_hash = SHA-256(业务字段 + 上一条哈希)`，任何一条被改库，整链校验立即定位到断点（管理端可演示） |
 | AI 费用与滥用 | 无限制，token 不可控 | **限流 + 成本计量**：单会话 10 次/分钟、200 次/日，超限直接兜底；每轮按 token 估算花费写日志，可核算单轮成本 |
+| AI 数据接入 | 只能问本系统内置问题 | **MCP Server**：溯源查询与 AI 问答封装为标准 MCP 工具，Claude Desktop 等任意 MCP 客户端可直接调用真实溯源数据 |
+| 提问方式 | 只能键盘输入 | **键盘 / 拍照 / 语音三通道**：浏览器原生 Web Speech API 语音提问，识别结果实时回填输入框 |
+| AI 过程可见 | 只看到一个 loading | **四阶段可视化**：理解问题 → 调用工具 → 生成回答 → 核对依据，配合工具徽章与来源列表 |
+
+> **作品形态**：以前端 Web 应用为呈现主体（Vue3 + TypeScript + Vite），后端 Spring Boot 仅作为 AI 能力与数据接入层。
 
 ## 技术栈
 
-- **后端**：Spring Boot 4 / Java 17 / MyBatis / MySQL 8
-- **前端**：Vue 3 + TypeScript（strict）+ Vite + Element Plus + ECharts，构建产物内嵌 `static/app/`，单服务部署
-- **AI**：通义千问 `qwen-plus`（function calling Agent，5+3 工具）、`qwen3-vl-plus`（图片识别）、`text-embedding-v3`（RAG 向量检索，126 条知识：农事标准 102 + 消费科普 24）
+- **前端（作品主体）**：Vue 3 + TypeScript（strict）+ Vite + Element Plus + ECharts；组件化拆分、路由守卫、SSE 流式渲染、按需引入与代码分割，构建产物 `static/app/`
+- **AI 能力接入层**：Spring Boot 4 / Java 17 / MyBatis，仅承担模型调用、工具编排与数据接口，不承担作品交互
+- **AI 模型**：通义千问 `qwen-plus`（function calling Agent，5+3 工具）、`qwen3-vl-plus`（图片识别）、`text-embedding-v3`（RAG 向量检索，126 条知识：农事标准 102 + 消费科普 24）
+- **工具协议**：MCP（Model Context Protocol）Server，stdio + JSON-RPC 2.0，零依赖 Node 实现
+- **数据**：MySQL 8
 
 ## 整体架构
 
@@ -74,9 +81,12 @@ src/main/java/org/example/nongye/
 frontend/src/
 ├── views/consumer/       溯源详情 / 投诉 / 邀请注册 / 信任者首页 / 消费助手
 ├── views/farmer|dealer|admin/  三角色管理端页面（含信任承诺录入）
-├── components/           AiChat（SSE 流式）/ ConsoleLayout / 图表组件
+├── components/           AiChat（SSE 流式 + 工具徽章 + 阶段可视化）/ ConsoleLayout / 图表组件
+├── composables/          useSpeechInput（Web Speech API 语音提问）
 ├── api/ store/ router/   axios 封装 / 会话状态 / 路由
 └── types/index.ts        全量业务类型定义
+
+mcp/                      veritrace-mcp-server.cjs（零依赖 MCP Server）+ 客户端配置示例
 
 sql/
 ├── nongyeplus.sql                基础库表与演示数据
@@ -99,6 +109,8 @@ sql/
 | 持续集成 | GitHub Actions：前端 `npm ci → lint → type-check → build`，后端 `mvn -B test` |
 | 前端性能 | Element Plus 组件与样式**按需引入**，ECharts 仅注册用到的 4 种图表 + 5 个组件（vendor-echarts 1.03MB → 0.54MB） |
 | AI 可度量 | 18 题回归集：工具命中 **83.3%**、RAG 相似度 0.58~0.85、引用合规 100%、零编造标准号（详见 `docs/ai-eval.md`） |
+| MCP 工具 | `mcp/veritrace-mcp-server.cjs` 零依赖实现，`initialize / tools/list / tools/call` 全通，可被任意 MCP Host 直接挂载 |
+| 多模态交互 | 文本 + 图像（视觉模型识别）+ 语音（Web Speech API），三种输入共用同一 Agent 链路 |
 
 ## 线上演示（已部署）
 
@@ -166,9 +178,33 @@ npm run build          # 输出到 src/main/resources/static/app/
 
 1. **扫码溯源**：打开 `/app/trace/TZ202603001001` → 看 AI 可信指数（五维 + 证据展开）→ 决策翻译卡（该不该买 / 怎么存）→ 信任承诺兑现 → 生成 AI 体检报告
 2. **信任者注册**：访问 `/app/invite/admin` → 手机号 + 昵称注册 → 自动进入信任者首页
-3. **消费助手**：首页点"助手一句话"或溯源页点"问 AI 助手" → 提问"我常买什么菜""上次那个西红柿怎么样"，观察工具调用徽章与流式回答
+3. **消费助手**：首页点"助手一句话"或溯源页点"问 AI 助手" → 提问"我常买什么菜""上次那个西红柿怎么样"，观察工具调用徽章与流式回答；也可点 🎤 直接**语音提问**（如"这批黄瓜安全吗"），或点 📷 上传照片提问
 4. **承诺闭环**：农户端登录 → 侧边栏「信任承诺」新增一条承诺 → 回溯源页看到承诺与兑现判定
 5. **售后 SLA**：提交投诉 → 投诉查询页查看倒计时 → 管理员端工单超时后标红升级
+
+## MCP 工具接入（AI 与外部数据源集成）
+
+除了站内 AI 助手，溯源能力还以 **MCP（Model Context Protocol）Server** 形式对外开放，
+任何兼容 MCP 的 AI 客户端（Claude Desktop、Cline 等）都能直接调用真实溯源数据。
+
+- 实现文件：`mcp/veritrace-mcp-server.cjs`（零依赖，stdio + JSON-RPC 2.0）
+- 暴露工具：
+  - `query_trace`：按溯源码查询批次信息、五维可信指数与逐项证据、承诺兑现、哈希链校验
+  - `ask_veritrace`：向站内 AI 助手提问（自动触发农事/检测/流转/知识库检索）
+- 后端地址由环境变量 `VERITRACE_BASE_URL` 指定，默认 `http://localhost:8080`
+
+在 Claude Desktop 中使用：把 `mcp/claude_desktop_config.example.json` 的内容合并到
+`claude_desktop_config.json`（`args` 里改成你本机的绝对路径），重启客户端即可在对话中直接说
+"帮我查一下溯源码 TZ202603001001 是否可信"。
+
+命令行自测（无需 MCP 客户端）：
+
+```bash
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+  | node mcp/veritrace-mcp-server.cjs
+```
 
 ## 关键设计说明
 
@@ -192,6 +228,7 @@ npm run build          # 输出到 src/main/resources/static/app/
 - 环境配置与部署说明：`docs/环境配置与部署说明.md`
 - 依赖清单：`docs/依赖清单.md`
 - 环境变量模板：`.env.example`
+- MCP 客户端配置示例：`mcp/claude_desktop_config.example.json`
 - 详细改造方案：[信任者消费助手改造方案.md](./信任者消费助手改造方案.md)
 - AI 可度量评测报告：`docs/ai-eval.md`（原始数据 `docs/ai-eval-run.json`，复现脚本 `scripts/ai_eval.cjs`）
 - 限流验证脚本：`scripts/check_rate_limit.cjs`
