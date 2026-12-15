@@ -49,6 +49,9 @@ hello
 ### 文档生成临时资源（字体缓存，不随仓库提交） ###
 docs/_fonts/
 
+### 本地截图工作目录（成品截图放在 deploy/screenshots） ###
+.screenshots/
+
 ### 旧版技术文档与旧生成脚本（已被参赛版本替代，本地保留不提交） ###
 docs/安溯知源-技术文档.docx
 docs/安溯知源-技术文档.pdf
