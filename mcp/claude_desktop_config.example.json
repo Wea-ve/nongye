@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "veritrace": {
+      "command": "node",
+      "args": ["D:/若依/nongye/mcp/veritrace-mcp-server.cjs"],
+      "env": {
+        "VERITRACE_BASE_URL": "http://localhost:8080"
+      }
+    }
+  }
+}
