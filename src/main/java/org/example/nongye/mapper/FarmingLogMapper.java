@@ -23,7 +23,7 @@ public interface FarmingLogMapper {
     /**
      * 全平台农事记录（管理员监管）
      */
-    @Select("SELECT l.*, b.batch_no AS batch_no, b.crop_name AS crop_name, u.real_name AS farmer_name " +
+    @Select("SELECT l.*, b.batch_no AS batch_no, b.crop_name AS crop_name, COALESCE(NULLIF(u.real_name, ''), u.username) AS farmer_name " +
             "FROM farming_log l " +
             "LEFT JOIN crop_batch b ON l.batch_id = b.id " +
             "LEFT JOIN sys_user u ON b.farmer_id = u.id " +

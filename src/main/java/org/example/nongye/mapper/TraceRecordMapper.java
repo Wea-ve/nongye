@@ -9,7 +9,7 @@ import java.util.List;
 @Mapper
 public interface TraceRecordMapper {
 
-    @Select("SELECT t.*, f.real_name AS from_user_name, u.real_name AS to_user_name, " +
+    @Select("SELECT t.*, COALESCE(NULLIF(f.real_name, ''), f.username) AS from_user_name, COALESCE(NULLIF(u.real_name, ''), u.username) AS to_user_name, " +
             "b.batch_no AS batch_no, b.crop_name AS crop_name " +
             "FROM trace_record t " +
             "LEFT JOIN sys_user f ON t.from_user = f.id " +
@@ -21,7 +21,7 @@ public interface TraceRecordMapper {
     /**
      * 全平台流转记录（管理员）
      */
-    @Select("SELECT t.*, f.real_name AS from_user_name, u.real_name AS to_user_name, " +
+    @Select("SELECT t.*, COALESCE(NULLIF(f.real_name, ''), f.username) AS from_user_name, COALESCE(NULLIF(u.real_name, ''), u.username) AS to_user_name, " +
             "b.batch_no AS batch_no, b.crop_name AS crop_name " +
             "FROM trace_record t " +
             "LEFT JOIN sys_user f ON t.from_user = f.id " +
@@ -33,7 +33,7 @@ public interface TraceRecordMapper {
     /**
      * 某农户所有批次的发货（被经销商入库）记录
      */
-    @Select("SELECT t.*, u.real_name AS to_user_name, b.batch_no AS batch_no, b.crop_name AS crop_name " +
+    @Select("SELECT t.*, COALESCE(NULLIF(u.real_name, ''), u.username) AS to_user_name, b.batch_no AS batch_no, b.crop_name AS crop_name " +
             "FROM trace_record t " +
             "LEFT JOIN sys_user u ON t.to_user = u.id " +
             "LEFT JOIN crop_batch b ON t.batch_id = b.id " +
@@ -44,7 +44,7 @@ public interface TraceRecordMapper {
     /**
      * 某经销商指定类型的流转记录（入库/出库）
      */
-    @Select("SELECT t.*, f.real_name AS from_user_name, u.real_name AS to_user_name, " +
+    @Select("SELECT t.*, COALESCE(NULLIF(f.real_name, ''), f.username) AS from_user_name, COALESCE(NULLIF(u.real_name, ''), u.username) AS to_user_name, " +
             "b.batch_no AS batch_no, b.crop_name AS crop_name " +
             "FROM trace_record t " +
             "LEFT JOIN sys_user f ON t.from_user = f.id " +
@@ -66,7 +66,7 @@ public interface TraceRecordMapper {
     /**
      * 按批次号/作物名模糊搜索流转记录
      */
-    @Select("<script>SELECT t.*, f.real_name AS from_user_name, u.real_name AS to_user_name, " +
+    @Select("<script>SELECT t.*, COALESCE(NULLIF(f.real_name, ''), f.username) AS from_user_name, COALESCE(NULLIF(u.real_name, ''), u.username) AS to_user_name, " +
             "b.batch_no AS batch_no, b.crop_name AS crop_name " +
             "FROM trace_record t " +
             "LEFT JOIN sys_user f ON t.from_user = f.id " +

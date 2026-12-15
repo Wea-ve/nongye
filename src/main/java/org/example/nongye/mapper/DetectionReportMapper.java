@@ -23,7 +23,7 @@ public interface DetectionReportMapper {
     /**
      * 全平台检测报告（管理员）
      */
-    @Select("SELECT r.*, b.batch_no AS batch_no, b.crop_name AS crop_name, u.real_name AS farmer_name " +
+    @Select("SELECT r.*, b.batch_no AS batch_no, b.crop_name AS crop_name, COALESCE(NULLIF(u.real_name, ''), u.username) AS farmer_name " +
             "FROM detection_report r " +
             "LEFT JOIN crop_batch b ON r.batch_id = b.id " +
             "LEFT JOIN sys_user u ON b.farmer_id = u.id " +
