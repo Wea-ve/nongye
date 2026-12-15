@@ -5,15 +5,15 @@
 --   ③ 超时未回复的售后工单（管理员端红色升级角标）
 USE nongyeplus;
 
--- ① 无检测报告批次：黄瓜 BATCH202604001（农户 farmer01，id=2）
+-- ① 无检测报告批次：黄瓜 BATCH2026D044（农户 farmer01，id=2）
 INSERT INTO crop_batch (batch_no, farmer_id, crop_name, variety, land_location, plant_date,
                         expect_harvest_date, actual_harvest_date, harvest_weight, status, trace_code,
                         on_sale, price, stock, subscribe_open, promise_summary)
-SELECT 'BATCH202604001', 2, '黄瓜', '津优35号', '山东省寿光市洛城街道张家庄村3号大棚',
+SELECT 'BATCH2026D044', 2, '黄瓜', '津优35号', '江西省上饶市信州区沙溪镇3号大棚',
        DATE_SUB(CURDATE(), INTERVAL 60 DAY), DATE_SUB(CURDATE(), INTERVAL 4 DAY),
-       DATE_SUB(CURDATE(), INTERVAL 3 DAY), 420.00, 'HARVESTED', 'TZ202604001002',
+       DATE_SUB(CURDATE(), INTERVAL 3 DAY), 420.00, 'HARVESTED', 'TZ26D105755',
        1, 3.80, 420.00, 1, '当日采摘 · 农户承诺不打蜡'
-FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM crop_batch WHERE trace_code = 'TZ202604001002');
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM crop_batch WHERE trace_code = 'TZ26D105755');
 
 -- ② 三位信任者（若已存在则跳过）
 INSERT INTO consumer_account (nickname, phone, trust_level, invite_code, inviter_type, inviter_id, last_active_time)

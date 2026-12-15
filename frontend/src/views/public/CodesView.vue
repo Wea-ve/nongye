@@ -17,7 +17,7 @@
       <h1>输入溯源码，查这一批的全部来历</h1>
       <p>溯源码由农户完成采收登记时自动生成，一码一批。扫码或输码即可看到种植、农事、检测与流通全链路，无需登录。</p>
       <div class="cd-search">
-        <el-input v-model="keyword" size="large" placeholder="如 TZ202603001001 或 TZA3F91C4D2B7E" clearable @keyup.enter="doSearch">
+        <el-input v-model="keyword" size="large" placeholder="如 TZ26D105618 或 TZA3F91C4D2B7E" clearable @keyup.enter="doSearch">
           <template #prefix>🔖</template>
         </el-input>
         <el-button size="large" type="primary" @click="doSearch">查询溯源</el-button>

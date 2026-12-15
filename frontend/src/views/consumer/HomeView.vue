@@ -35,11 +35,11 @@ v-if="home?.tip" shadow="never" class="t-card home-tip"
             <div class="disc-farmer">{{ d.farmerName || '本地农户' }}</div>
             <div class="disc-tags">
               <el-tag v-if="d.promiseSummary" size="small" type="success" effect="plain">{{ d.promiseSummary }}</el-tag>
-              <el-tag v-if="d.subscribeOpen" size="small" effect="plain">可订阅</el-tag>
+              <el-tag v-if="d.subscribeOpen && d.status === 'PLANTING'" size="small" effect="plain">预售中</el-tag>
               <el-tag v-if="d.onSale" size="small" effect="plain" type="warning">在售</el-tag>
             </div>
             <div class="disc-bottom">
-              <span class="disc-status">{{ d.statusText }}<template v-if="d.expectDate"> · 预计 {{ d.expectDate }}</template></span>
+              <span class="disc-status">{{ d.statusText }}<template v-if="d.expectDate"> · {{ d.status === 'PLANTING' ? '预计' : '采收于' }} {{ d.expectDate }}</template></span>
               <span class="disc-go">去看看 →</span>
             </div>
           </div>
@@ -212,6 +212,7 @@ interface DiscoverItem {
   price?: number
   onSale?: boolean
   subscribeOpen?: boolean
+  status?: string
   statusText?: string
   expectDate?: string
 }

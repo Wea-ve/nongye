@@ -167,39 +167,37 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- 密码都是 123456 的MD5：e10adc3949ba59abbe56e057f20f883e
 -- 应用启动时 PasswordMigrationRunner 会自动迁移为 BCrypt
 INSERT INTO sys_user (username, password, real_name, role, phone, address) VALUES
-('admin',    'e10adc3949ba59abbe56e057f20f883e', '系统管理员', 'admin',   '13800000000', '平台后台'),
-('farmer01', 'e10adc3949ba59abbe56e057f20f883e', '张建国',     'farmer',  '13900000001', '山东省寿光市洛城街道'),
-('farmer02', 'e10adc3949ba59abbe56e057f20f883e', '李秀兰',     'farmer',  '13900000002', '山东省寿光市孙家集街道'),
-('dealer01', 'e10adc3949ba59abbe56e057f20f883e', '绿丰果蔬批发', 'dealer',  '13700000001', '寿光农产品物流园A区12号'),
-('dealer02', 'e10adc3949ba59abbe56e057f20f883e', '鲜达商超采购', 'dealer',  '13700000002', '哈尔滨市哈达果蔬批发市场');
+('admin',    'e10adc3949ba59abbe56e057f20f883e', '系统管理员', 'admin',   '13804510001', '平台后台'),
+('farmer01', 'e10adc3949ba59abbe56e057f20f883e', '张建国',     'farmer',  '13907931001', '江西省上饶市信州区沙溪镇'),
+('farmer02', 'e10adc3949ba59abbe56e057f20f883e', '李秀兰',     'farmer',  '13907931002', '江西省上饶市玉山县樟村镇'),
+('dealer01', 'e10adc3949ba59abbe56e057f20f883e', '绿丰果蔬批发', 'dealer',  '13707931001', '上饶农产品物流园A区12号'),
+('dealer02', 'e10adc3949ba59abbe56e057f20f883e', '鲜达商超采购', 'dealer',  '13707931002', '哈尔滨市哈达果蔬批发市场');
 
 -- 种植批次
-INSERT INTO crop_batch (batch_no, farmer_id, crop_name, variety, land_location, plant_date, expect_harvest_date, actual_harvest_date, harvest_weight, status, trace_code) VALUES
-('BATCH202603001', 2, '西红柿', '粉冠一号', '山东省寿光市洛城街道张家庄村3号大棚', '2026-03-01', '2026-06-15', '2026-06-14', 2000.00, 'HARVESTED', 'TZ202603001001'),
-('BATCH202604002', 3, '黄瓜',   '津优35号', '山东省寿光市孙家集街道李家庄', '2026-04-10', '2026-07-01', NULL, NULL, 'PLANTING',  NULL);
+INSERT INTO crop_batch (batch_no, farmer_id, crop_name, variety, land_location, plant_date, expect_harvest_date, actual_harvest_date, harvest_weight, status, trace_code, on_sale, price, stock) VALUES
+('BATCH2026D043', 2, '西红柿', '粉冠一号', '江西省上饶市信州区沙溪镇3号大棚', '2026-09-10', '2026-11-30', '2026-11-30', 2000.00, 'HARVESTED', 'TZ26D105618', 1, 5.60, 2000.00);
 
 -- 农事记录
 INSERT INTO farming_log (batch_id, log_type, log_date, material, dosage, content) VALUES
-(1, 'SOWING',    '2026-03-01', '粉冠一号种子', '50g',  '大棚育苗播种，棚内温度25度'),
-(1, 'FERTILIZE', '2026-03-20', '腐熟有机肥',   '500kg/亩', '定植前施足底肥'),
-(1, 'PESTICIDE', '2026-04-15', '吡虫啉',       '20g/亩', '防治蚜虫，安全间隔期7天'),
-(1, 'IRRIGATE',  '2026-05-01', NULL,           NULL,     '滴灌浇水2小时'),
-(1, 'FERTILIZE', '2026-05-20', '复合肥N-P-K=15-15-15', '30kg/亩', '结果期追肥'),
-(2, 'SOWING',    '2026-04-10', '津优35号黄瓜种子', '30g', '直播播种');
+(1, 'SOWING',    '2026-09-10', '粉冠一号种子', '50g',  '大棚育苗播种，棚内温度25度'),
+(1, 'FERTILIZE', '2026-09-25', '腐熟有机肥',   '500kg/亩', '定植前施足底肥'),
+(1, 'PESTICIDE', '2026-10-18', '吡虫啉',       '20g/亩', '防治蚜虫，安全间隔期7天'),
+(1, 'IRRIGATE',  '2026-11-05', NULL,           NULL,     '滴灌浇水2小时'),
+(1, 'FERTILIZE', '2026-11-21', '复合肥N-P-K=15-15-15', '30kg/亩', '结果期追肥');
 
 -- 流转记录（用户ID：admin=1 farmer01=2 farmer02=3 dealer01=4 dealer02=5）
 INSERT INTO trace_record (batch_id, from_user, to_user, type, quantity, location, remark) VALUES
-(1, 2, NULL, 'HARVEST',  2000, '寿光市洛城街道张家庄村3号大棚', '采收西红柿2000斤'),
-(1, 2, 4,    'INBOUND',  2000, '寿光农产品物流园A区12号',       '张建国卖给绿丰果蔬批发'),
-(1, 4, 5,    'OUTBOUND', 1500, '寿光物流园→哈尔滨哈达市场',     '绿丰批发发往哈尔滨鲜达商超');
+(1, 2, NULL, 'HARVEST',  2000, '上饶市信州区沙溪镇3号大棚', '采收西红柿2000斤'),
+(1, 2, 4,    'INBOUND',  2000, '上饶市信州区农产品物流园A区12号',       '张建国卖给绿丰果蔬批发'),
+(1, 4, 5,    'OUTBOUND', 1500, '上饶物流园→哈尔滨哈达市场',     '绿丰批发发往哈尔滨鲜达商超');
 
 -- 检测报告
 INSERT INTO detection_report (batch_id, report_no, institution, report_date, result) VALUES
-(1, 'TEST202606001', '寿光市农产品质量检测中心', '2026-06-10', '合格');
+(1, 'JC2026D043A', '上饶市食品药品检验检测中心', '2026-12-02', '合格');
 
 -- 投诉示例
 INSERT INTO complaint (batch_id, complainant, phone, type, content, status) VALUES
-(1, '王女士', '13600000001', '品质问题', '买的西红柿有烂果，希望核实', 'PENDING');
+(1, '王女士', '13806001105', 'QUALITY', '买的西红柿有烂果，希望核实', 'PENDING');
 
 -- =============================================
 -- 已有数据库升级（新增消费者确认字段，已有数据库需手动执行一次）

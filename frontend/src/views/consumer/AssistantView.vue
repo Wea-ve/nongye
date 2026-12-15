@@ -160,10 +160,8 @@ import { useSpeechInput } from '../../composables/useSpeechInput'
 
 const route = useRoute()
 const router = useRouter()
-const batchId = computed<number | null>(() => {
-  const v = route.params.batchId
-  return v ? Number(v) : null
-})
+// 路由参数可能是批次 id（从溯源页跳转），也可能是溯源码（外部直链）
+const batchId = ref<number | null>(null)
 
 const input = ref<string>('')
 const loading = ref<boolean>(false)
@@ -392,6 +390,20 @@ async function send(): Promise<void> {
 }
 
 onMounted(async () => {
+  const raw = route.params.batchId
+  if (raw) {
+    const s = String(raw)
+    if (/^\d+$/.test(s)) {
+      batchId.value = Number(s)
+    } else {
+      // 直接打开 /assistant/{溯源码} 时，先换取批次 id，保证助手能预取该批次事实
+      try {
+        const d = await http.get<any>('/api/trace/' + s)
+        const id = d?.batch?.id
+        if (id) batchId.value = Number(id)
+      } catch { /* 溯源码无效时退化为通用问答 */ }
+    }
+  }
   await fetchConsumerMe()
   await loadSide()
 })

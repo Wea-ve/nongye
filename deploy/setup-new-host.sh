@@ -180,10 +180,10 @@ echo
 echo "----- 自检结果 -----"
 echo "后端直连 8081 : $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/)"
 echo "Nginx  80 首页 : $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/)"
-echo "溯源页示例     : $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/trace/TZ202603001001)"
+echo "溯源页示例     : $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/trace/TZ26D105618)"
 echo "表数量         : $(mysql -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB_NAME';")"
 echo "内存占用       : $(free -m | awk '/Mem:/{print "已用 "$3"M / 共 "$2"M"}')"
 echo
 warn "别忘了在云控制台安全组放行 80 端口入方向，否则外网访问不到。"
 echo "公网地址：$BASE_URL/"
-echo "消费者扫码页：$BASE_URL/trace/TZ202603001001"
+echo "消费者扫码页：$BASE_URL/trace/TZ26D105618"

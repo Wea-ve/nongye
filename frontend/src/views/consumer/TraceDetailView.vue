@@ -15,7 +15,7 @@
     <div class="t-body" v-loading="loading">
       <!-- 加载失败 -->
       <el-card v-if="error" shadow="never" class="t-card">
-        <el-result icon="warning" title="溯源码无效或不存在" :sub-title="error">
+        <el-result icon="warning" title="溯源码无效或不存在" :sub-title="errorHint">
           <template #extra>
             <el-button type="primary" @click="reload">重新加载</el-button>
           </template>
@@ -344,6 +344,12 @@ const router = useRouter()
 const d = ref<Partial<TraceDetailData>>({})
 const loading = ref<boolean>(false)
 const error = ref<string>('')
+// 标题已说明“无效”，副标题补充可执行的处理建议，避免与后端提示重复
+const errorHint = computed<string>(() => {
+  const msg = String(error.value || '').trim()
+  if (msg && msg !== '溯源码无效或不存在' && msg !== '溯源码不存在') return msg
+  return '请确认二维码或链接是否完整；若刚从包装上扫码，可联系农户核实该批次是否已生成溯源码'
+})
 const saving = ref<boolean>(false)
 const complaintVisible = ref<boolean>(false)
 const justComplained = computed<boolean>(() => route.query.complained === '1')
@@ -450,8 +456,9 @@ async function addToBasket(): Promise<void> {
 }
 
 function openAssistant(): void {
-  const code = d.value.batch?.traceCode
-  router.push(code ? `/assistant/${code}` : '/assistant')
+  // 传批次 id 而非溯源码：助手页据此预取该批次的检测/农事/流转事实，避免模型凭空作答
+  const id = d.value.batch?.id
+  router.push(id ? `/assistant/${id}` : '/assistant')
 }
 
 /* ===== AI 可信指数 ===== */
