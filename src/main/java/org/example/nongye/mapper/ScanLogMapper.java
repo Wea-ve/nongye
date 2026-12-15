@@ -23,9 +23,9 @@ public interface ScanLogMapper {
     int countAll();
 
     /** 近 7 天每日扫码量 */
-    @Select("SELECT DATE(scan_time) AS day, COUNT(*) AS cnt FROM scan_log " +
+    @Select("SELECT DATE_FORMAT(scan_time, '%Y-%m-%d') AS day, COUNT(*) AS cnt FROM scan_log " +
             "WHERE scan_time >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) " +
-            "GROUP BY DATE(scan_time) ORDER BY day")
+            "GROUP BY DATE_FORMAT(scan_time, '%Y-%m-%d') ORDER BY day")
     List<Map<String, Object>> countLast7Days();
 
     /** 热门批次排行（扫码次数最多） */

@@ -82,8 +82,9 @@ public interface TraceRecordMapper {
     /**
      * 近 N 天每天的流转次数（用于扫码量折线图）
      */
-    @Select("SELECT DATE(operate_time) AS day, COUNT(*) AS cnt FROM trace_record " +
-            "WHERE operate_time >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY) GROUP BY DATE(operate_time) ORDER BY day")
+    @Select("SELECT DATE_FORMAT(operate_time, '%Y-%m-%d') AS day, COUNT(*) AS cnt FROM trace_record " +
+            "WHERE operate_time >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY) " +
+            "GROUP BY DATE_FORMAT(operate_time, '%Y-%m-%d') ORDER BY day")
     List<java.util.Map<String, Object>> countByDay(@Param("days") int days);
 
     /**
