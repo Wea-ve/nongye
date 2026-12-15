@@ -29,8 +29,9 @@
         <el-card shadow="never">
           <template #header>📋 扫码明细（最近 200 条）</template>
           <el-table :data="d.scanLogs" size="small" max-height="360">
-            <el-table-column prop="trace_code" label="溯源码" min-width="170" />
-            <el-table-column prop="crop_name" label="作物" width="90" />
+            <el-table-column prop="traceCode" label="溯源码" min-width="170" />
+            <el-table-column prop="cropName" label="作物" width="90" />
+            <el-table-column prop="batchNo" label="批次号" min-width="150" />
             <el-table-column prop="ip" label="IP" width="130" />
             <el-table-column label="时间" width="160">
               <template #default="{ row }">{{ fmtTime(row.scanTime) }}</template>
