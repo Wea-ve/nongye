@@ -2,205 +2,284 @@
 -- 农产品全链路溯源管理平台 - 数据库建表脚本
 -- 数据库：nongyeplus
 -- 说明：
---   1. 密码初始为 MD5（测试数据），应用启动时 PasswordMigrationRunner 会自动迁移为 BCrypt
---   2. 关键查询字段已加索引；表间外键保证引用完整性
+--   1. 本文件于 2026-12-15 由线上演示库结构导出，共 14 张表：
+--      基础业务 7 张（用户、批次、农事、流转、报告、投诉、扫码）
+--      + 信任与消费侧 7 张（承诺、履约、知识库、消费者账号/事件/关注/订阅）
+--   2. sys_user 密码为 BCrypt；应用启动时 PasswordMigrationRunner 会迁移历史 MD5 数据
 --   3. sys_user / crop_batch 支持软删除（deleted 字段），应用层查询需过滤 deleted=0
+--   4. 建表后导入 sql/seed_demo.sql 即为与线上一致的完整演示库
 -- =============================================
-
-SET FOREIGN_KEY_CHECKS = 0;
 
 CREATE DATABASE IF NOT EXISTS nongyeplus DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE nongyeplus;
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
 
--- ----------------------------
--- 1. 用户表（农户/经销商/管理员）
--- ----------------------------
-DROP TABLE IF EXISTS complaint;
-DROP TABLE IF EXISTS detection_report;
-DROP TABLE IF EXISTS trace_record;
-DROP TABLE IF EXISTS farming_log;
-DROP TABLE IF EXISTS crop_batch;
-DROP TABLE IF EXISTS sys_user;
+DROP TABLE IF EXISTS `complaint`;
 
-CREATE TABLE sys_user (
-    id          BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
-    username    VARCHAR(50)  NOT NULL UNIQUE COMMENT '登录账号',
-    password    VARCHAR(100) NOT NULL COMMENT '密码（BCrypt 哈希，启动时由 MD5 迁移）',
-    real_name   VARCHAR(50)  COMMENT '真实姓名/企业名',
-    role        VARCHAR(20)  NOT NULL COMMENT '角色：farmer农户/dealer经销商/admin管理员',
-    phone       VARCHAR(20)  COMMENT '联系电话',
-    address     VARCHAR(200) COMMENT '地址',
-    avatar      VARCHAR(200) COMMENT '头像图片路径（/uploads/avatar/xxx.jpg），为空显示姓名首字',
-    status      TINYINT DEFAULT 1 COMMENT '状态：1启用 0禁用',
-    deleted     TINYINT DEFAULT 0 COMMENT '软删除：0正常 1已删除',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_sys_user_role (role),
-    INDEX idx_sys_user_phone (phone)
-) COMMENT '系统用户表';
+CREATE TABLE `complaint` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `batch_id` bigint DEFAULT NULL COMMENT '关联批次',
+  `complainant` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '投诉人',
+  `phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '联系电话',
+  `query_code` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '消费者查询/确认凭证',
+  `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '投诉类型',
+  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '投诉内容',
+  `images` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '凭证图片（逗号分隔）',
+  `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'PENDING' COMMENT 'PENDING待处理/PROCESSING处理中/CLOSED已关闭',
+  `reply` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '处理回复',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `reply_time` datetime DEFAULT NULL,
+  `consumer_reply` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '消费者确认回复',
+  `consumer_reply_time` datetime DEFAULT NULL COMMENT '消费者确认时间',
+  `consumer_id` bigint DEFAULT NULL,
+  `sla_hours` int DEFAULT '24',
+  `first_reply_time` datetime DEFAULT NULL,
+  `overdue` tinyint DEFAULT '0',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `uk_complaint_query_code` (`query_code`) USING BTREE,
+  KEY `idx_complaint_batch` (`batch_id`) USING BTREE,
+  KEY `idx_complaint_status` (`status`) USING BTREE,
+  CONSTRAINT `fk_complaint_batch` FOREIGN KEY (`batch_id`) REFERENCES `crop_batch` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='投诉表';
 
--- ----------------------------
--- 2. 种植批次表
--- ----------------------------
-CREATE TABLE crop_batch (
-    id                  BIGINT PRIMARY KEY AUTO_INCREMENT,
-    batch_no            VARCHAR(50)  NOT NULL UNIQUE COMMENT '批次编号',
-    farmer_id           BIGINT       NOT NULL COMMENT '所属农户ID',
-    crop_name           VARCHAR(50)  NOT NULL COMMENT '作物名称',
-    variety             VARCHAR(50)  COMMENT '品种',
-    land_location       VARCHAR(200) COMMENT '产地/地块位置',
-    plant_date          DATE         COMMENT '播种日期',
-    expect_harvest_date DATE         COMMENT '预计采收日期',
-    actual_harvest_date DATE         COMMENT '实际采收日期',
-    harvest_weight      DECIMAL(10,2) COMMENT '采收重量（斤）',
-    status              VARCHAR(20) DEFAULT 'PLANTING' COMMENT 'PLANTING种植中/HARVESTED已采收/SOLD已售罄',
-    trace_code          VARCHAR(100) COMMENT '溯源码',
-    qr_code_path        VARCHAR(200) COMMENT '二维码图片路径',
-    deleted             TINYINT DEFAULT 0 COMMENT '软删除：0正常 1已删除',
-    create_time         DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_crop_batch_farmer (farmer_id),
-    INDEX idx_crop_batch_status (status),
-    INDEX idx_crop_batch_trace (trace_code),
-    INDEX idx_crop_batch_crop (crop_name),
-    CONSTRAINT fk_crop_batch_farmer FOREIGN KEY (farmer_id) REFERENCES sys_user(id)
-) COMMENT '种植批次表';
+DROP TABLE IF EXISTS `consumer_account`;
 
--- ----------------------------
--- 3. 农事记录表
--- ----------------------------
-CREATE TABLE farming_log (
-    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
-    batch_id    BIGINT       NOT NULL COMMENT '所属批次ID',
-    log_type    VARCHAR(20)  NOT NULL COMMENT '类型：SOWING播种/FERTILIZE施肥/PESTICIDE打药/IRRIGATE灌溉/WEED除草',
-    log_date    DATE         NOT NULL COMMENT '操作日期',
-    material    VARCHAR(100) COMMENT '使用物料（肥料/农药名）',
-    dosage      VARCHAR(50)  COMMENT '用量',
-    content     TEXT         COMMENT '操作描述',
-    photo_path  VARCHAR(200) COMMENT '现场照片路径',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_farming_log_batch (batch_id),
-    INDEX idx_farming_log_type (log_type),
-    CONSTRAINT fk_farming_log_batch FOREIGN KEY (batch_id) REFERENCES crop_batch(id)
-) COMMENT '农事操作记录表';
+CREATE TABLE `consumer_account` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `nickname` varchar(50) DEFAULT NULL,
+  `phone` varchar(20) NOT NULL,
+  `open_id` varchar(64) DEFAULT NULL,
+  `trust_level` varchar(20) DEFAULT 'FOLLOWER',
+  `invite_code` varchar(32) DEFAULT NULL,
+  `inviter_type` varchar(20) DEFAULT NULL,
+  `inviter_id` bigint DEFAULT NULL,
+  `profile_json` varchar(1000) DEFAULT NULL,
+  `status` tinyint DEFAULT '1',
+  `last_active_time` datetime DEFAULT NULL,
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_consumer_phone` (`phone`),
+  KEY `idx_consumer_inviter` (`inviter_type`,`inviter_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='信任者账户表';
 
--- ----------------------------
--- 4. 流转记录表（从农户到经销商到终端）
--- ----------------------------
-CREATE TABLE trace_record (
-    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
-    batch_id    BIGINT       NOT NULL COMMENT '批次ID',
-    from_user   BIGINT       COMMENT '上家操作人ID',
-    to_user     BIGINT       COMMENT '下家操作人ID',
-    type        VARCHAR(20)  NOT NULL COMMENT 'HARVEST采收/INBOUND入库/OUTBOUND出库/SALE销售',
-    quantity    DECIMAL(10,2) COMMENT '数量（斤）',
-    location    VARCHAR(200) COMMENT '操作地点',
-    operate_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
-    remark      VARCHAR(200) COMMENT '备注',
-    INDEX idx_trace_record_batch (batch_id),
-    INDEX idx_trace_record_from (from_user),
-    INDEX idx_trace_record_to (to_user),
-    INDEX idx_trace_record_type (type),
-    CONSTRAINT fk_trace_record_batch FOREIGN KEY (batch_id) REFERENCES crop_batch(id),
-    CONSTRAINT fk_trace_record_from FOREIGN KEY (from_user) REFERENCES sys_user(id),
-    CONSTRAINT fk_trace_record_to FOREIGN KEY (to_user) REFERENCES sys_user(id)
-) COMMENT '流转记录表';
+DROP TABLE IF EXISTS `consumer_event`;
 
--- ----------------------------
--- 5. 检测报告表
--- ----------------------------
-CREATE TABLE detection_report (
-    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
-    batch_id    BIGINT       NOT NULL,
-    report_no   VARCHAR(50)  COMMENT '报告编号',
-    institution VARCHAR(100) COMMENT '检测机构',
-    report_url  VARCHAR(200) COMMENT '报告文件路径',
-    report_date  DATE         COMMENT '检测日期',
-    result      VARCHAR(20)  COMMENT '合格/不合格',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_detection_report_batch (batch_id),
-    CONSTRAINT fk_detection_report_batch FOREIGN KEY (batch_id) REFERENCES crop_batch(id)
-) COMMENT '检测报告表';
+CREATE TABLE `consumer_event` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `consumer_id` bigint DEFAULT NULL,
+  `event_type` varchar(30) DEFAULT NULL,
+  `batch_id` bigint DEFAULT NULL,
+  `payload` varchar(1000) DEFAULT NULL,
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_event_consumer` (`consumer_id`,`create_time`),
+  KEY `idx_event_type` (`event_type`,`create_time`)
+) ENGINE=InnoDB AUTO_INCREMENT=53 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='消费者行为事件表';
 
--- ----------------------------
--- 6. 投诉表
--- ----------------------------
-CREATE TABLE complaint (
-    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
-    batch_id        BIGINT       COMMENT '关联批次',
-    complainant     VARCHAR(50)  COMMENT '投诉人',
-    phone           VARCHAR(20)  COMMENT '联系电话',
-    type            VARCHAR(50)  COMMENT '投诉类型',
-    content         TEXT         COMMENT '投诉内容',
-    images          VARCHAR(500) COMMENT '凭证图片（逗号分隔）',
-    status          VARCHAR(20) DEFAULT 'PENDING' COMMENT 'PENDING待处理/PROCESSING处理中/CLOSED已关闭',
-    reply           TEXT         COMMENT '处理回复',
-    consumer_reply  TEXT         COMMENT '消费者确认回复',
-    consumer_reply_time DATETIME COMMENT '消费者确认时间',
-    create_time     DATETIME DEFAULT CURRENT_TIMESTAMP,
-    reply_time      DATETIME,
-    INDEX idx_complaint_batch (batch_id),
-    INDEX idx_complaint_status (status),
-    CONSTRAINT fk_complaint_batch FOREIGN KEY (batch_id) REFERENCES crop_batch(id)
-) COMMENT '投诉表';
+DROP TABLE IF EXISTS `consumer_follow`;
 
--- ----------------------------
--- 7. 扫码记录表（消费者每次扫码溯源都记一条）
--- ----------------------------
-CREATE TABLE scan_log (
-    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
-    batch_id    BIGINT       COMMENT '关联批次ID',
-    trace_code  VARCHAR(100) COMMENT '溯源码',
-    ip          VARCHAR(50)  COMMENT '扫码IP',
-    user_agent  VARCHAR(500) COMMENT '设备/浏览器信息',
-    scan_time   DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '扫码时间',
-    INDEX idx_scan_log_batch (batch_id),
-    INDEX idx_scan_log_time (scan_time),
-    CONSTRAINT fk_scan_log_batch FOREIGN KEY (batch_id) REFERENCES crop_batch(id)
-) COMMENT '扫码记录表';
+CREATE TABLE `consumer_follow` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `consumer_id` bigint NOT NULL,
+  `target_type` varchar(20) NOT NULL,
+  `target_id` bigint NOT NULL,
+  `notify_enabled` tinyint DEFAULT '1',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_follow` (`consumer_id`,`target_type`,`target_id`),
+  KEY `idx_follow_target` (`target_type`,`target_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='关注关系表';
+
+DROP TABLE IF EXISTS `consumer_subscription`;
+
+CREATE TABLE `consumer_subscription` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `consumer_id` bigint NOT NULL,
+  `batch_id` bigint DEFAULT NULL,
+  `crop_name` varchar(50) NOT NULL,
+  `qty` decimal(10,2) DEFAULT NULL,
+  `unit` varchar(10) DEFAULT '斤',
+  `cycle_days` int DEFAULT '7',
+  `next_date` date DEFAULT NULL,
+  `status` varchar(20) DEFAULT 'ACTIVE',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_sub_consumer` (`consumer_id`,`status`)
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='常购订阅表';
+
+DROP TABLE IF EXISTS `crop_batch`;
+
+CREATE TABLE `crop_batch` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `batch_no` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '批次编号',
+  `farmer_id` bigint NOT NULL COMMENT '所属农户ID',
+  `crop_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '作物名称',
+  `variety` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '品种',
+  `land_location` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '产地/地块位置',
+  `plant_date` date DEFAULT NULL COMMENT '播种日期',
+  `expect_harvest_date` date DEFAULT NULL COMMENT '预计采收日期',
+  `actual_harvest_date` date DEFAULT NULL COMMENT '实际采收日期',
+  `harvest_weight` decimal(10,2) DEFAULT NULL COMMENT '采收重量（斤）',
+  `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT 'PLANTING' COMMENT 'PLANTING种植中/HARVESTED已采收/SOLD已售罄',
+  `trace_code` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '溯源码',
+  `qr_code_path` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '二维码图片路径',
+  `deleted` tinyint DEFAULT '0' COMMENT '软删除：0正常 1已删除',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `on_sale` tinyint DEFAULT '0',
+  `price` decimal(10,2) DEFAULT NULL,
+  `stock` decimal(10,2) DEFAULT NULL,
+  `subscribe_open` tinyint DEFAULT '0',
+  `promise_summary` varchar(200) DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `batch_no` (`batch_no`) USING BTREE,
+  KEY `idx_crop_batch_farmer` (`farmer_id`) USING BTREE,
+  KEY `idx_crop_batch_status` (`status`) USING BTREE,
+  KEY `idx_crop_batch_trace` (`trace_code`) USING BTREE,
+  KEY `idx_crop_batch_crop` (`crop_name`) USING BTREE,
+  CONSTRAINT `fk_crop_batch_farmer` FOREIGN KEY (`farmer_id`) REFERENCES `sys_user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=48 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='种植批次表';
+
+DROP TABLE IF EXISTS `detection_report`;
+
+CREATE TABLE `detection_report` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `batch_id` bigint NOT NULL,
+  `report_no` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '报告编号',
+  `institution` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '检测机构',
+  `report_url` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '报告文件路径',
+  `report_date` date DEFAULT NULL COMMENT '检测日期',
+  `result` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '合格/不合格',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_detection_report_batch` (`batch_id`) USING BTREE,
+  CONSTRAINT `fk_detection_report_batch` FOREIGN KEY (`batch_id`) REFERENCES `crop_batch` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=45 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='检测报告表';
+
+DROP TABLE IF EXISTS `farming_log`;
+
+CREATE TABLE `farming_log` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `batch_id` bigint NOT NULL COMMENT '所属批次ID',
+  `log_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'SOWING播种/FERTILIZE施肥/PESTICIDE打药/IRRIGATE灌溉/WEED除草',
+  `log_date` date NOT NULL COMMENT '操作日期',
+  `material` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '使用物料（肥料/农药名）',
+  `dosage` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '用量',
+  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '操作描述',
+  `photo_path` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '现场照片路径',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_farming_log_batch` (`batch_id`) USING BTREE,
+  KEY `idx_farming_log_type` (`log_type`) USING BTREE,
+  CONSTRAINT `fk_farming_log_batch` FOREIGN KEY (`batch_id`) REFERENCES `crop_batch` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=231 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='农事操作记录表';
+
+DROP TABLE IF EXISTS `fulfillment_record`;
+
+CREATE TABLE `fulfillment_record` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `batch_id` bigint DEFAULT NULL,
+  `dealer_id` bigint DEFAULT NULL,
+  `consumer_id` bigint DEFAULT NULL,
+  `ship_time` datetime DEFAULT NULL,
+  `arrive_time` datetime DEFAULT NULL,
+  `quality_flag` varchar(20) DEFAULT 'OK',
+  `aftersale_hours` decimal(6,2) DEFAULT NULL,
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_fulfill_batch` (`batch_id`),
+  KEY `idx_fulfill_consumer` (`consumer_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='履约记录表';
+
+DROP TABLE IF EXISTS `knowledge_doc`;
+
+CREATE TABLE `knowledge_doc` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `title` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '知识标题',
+  `category` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '分类：法规标准/种植标准/储存保鲜/检测知识/流通标准/消费科普',
+  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '知识正文（喂给大模型的片段）',
+  `source` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '依据来源（标准号/发布机构/平台整理）',
+  `doc_version` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '知识版本（标准版本或整理月份）',
+  `embedding` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '向量（JSON 数组，text-embedding-v3 生成，应用自动回写）',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_knowledge_category` (`category`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=127 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='农事知识库（AI RAG 检索）';
+
+DROP TABLE IF EXISTS `scan_log`;
+
+CREATE TABLE `scan_log` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `batch_id` bigint DEFAULT NULL,
+  `trace_code` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `ip` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `user_agent` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `scan_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `consumer_id` bigint DEFAULT NULL,
+  `scene` varchar(20) DEFAULT 'PACKAGE',
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_scan_log_batch` (`batch_id`) USING BTREE,
+  KEY `idx_scan_log_time` (`scan_time`) USING BTREE,
+  CONSTRAINT `fk_scan_log_batch` FOREIGN KEY (`batch_id`) REFERENCES `crop_batch` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=354 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='扫码记录表';
+
+DROP TABLE IF EXISTS `sys_user`;
+
+CREATE TABLE `sys_user` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '登录账号',
+  `password` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '密码（BCrypt 哈希，启动时由 MD5 迁移）',
+  `real_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '真实姓名/企业名',
+  `role` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '角色：farmer农户/dealer经销商/admin管理员',
+  `phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '联系电话',
+  `address` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '地址',
+  `avatar` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '头像图片路径',
+  `status` tinyint DEFAULT '1' COMMENT '状态：1启用 0禁用',
+  `deleted` tinyint DEFAULT '0' COMMENT '软删除：0正常 1已删除',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `username` (`username`) USING BTREE,
+  KEY `idx_sys_user_role` (`role`) USING BTREE,
+  KEY `idx_sys_user_phone` (`phone`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='系统用户表';
+
+DROP TABLE IF EXISTS `trace_record`;
+
+CREATE TABLE `trace_record` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `batch_id` bigint NOT NULL COMMENT '批次ID',
+  `from_user` bigint DEFAULT NULL COMMENT '上家操作人ID',
+  `to_user` bigint DEFAULT NULL COMMENT '下家操作人ID',
+  `type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'HARVEST采收/INBOUND入库/OUTBOUND出库/SALE销售',
+  `quantity` decimal(10,2) DEFAULT NULL COMMENT '数量（斤）',
+  `location` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '操作地点',
+  `operate_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
+  `remark` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '备注',
+  `prev_hash` varchar(64) DEFAULT NULL COMMENT '上一条记录的哈希（链首为 GENESIS）',
+  `record_hash` varchar(64) DEFAULT NULL COMMENT '本条记录的 SHA-256 哈希',
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_trace_record_batch` (`batch_id`) USING BTREE,
+  KEY `idx_trace_record_from` (`from_user`) USING BTREE,
+  KEY `idx_trace_record_to` (`to_user`) USING BTREE,
+  KEY `idx_trace_record_type` (`type`) USING BTREE,
+  CONSTRAINT `fk_trace_record_batch` FOREIGN KEY (`batch_id`) REFERENCES `crop_batch` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_trace_record_from` FOREIGN KEY (`from_user`) REFERENCES `sys_user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_trace_record_to` FOREIGN KEY (`to_user`) REFERENCES `sys_user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB AUTO_INCREMENT=5129 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='流转记录表';
+
+DROP TABLE IF EXISTS `trust_promise`;
+
+CREATE TABLE `trust_promise` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `batch_id` bigint NOT NULL,
+  `farmer_id` bigint DEFAULT NULL,
+  `promise_type` varchar(30) DEFAULT NULL,
+  `promise_value` varchar(100) DEFAULT NULL,
+  `evidence_path` varchar(200) DEFAULT NULL,
+  `status` varchar(20) DEFAULT 'ACTIVE',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_promise_batch` (`batch_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='批次信任承诺表';
 
 SET FOREIGN_KEY_CHECKS = 1;
-
--- =============================================
--- 测试数据
--- =============================================
-
--- 用户：admin/123456, farmer01/123456, dealer01/123456
--- 密码都是 123456 的MD5：e10adc3949ba59abbe56e057f20f883e
--- 应用启动时 PasswordMigrationRunner 会自动迁移为 BCrypt
-INSERT INTO sys_user (username, password, real_name, role, phone, address) VALUES
-('admin',    'e10adc3949ba59abbe56e057f20f883e', '系统管理员', 'admin',   '13804510001', '平台后台'),
-('farmer01', 'e10adc3949ba59abbe56e057f20f883e', '张建国',     'farmer',  '13907931001', '江西省上饶市信州区沙溪镇'),
-('farmer02', 'e10adc3949ba59abbe56e057f20f883e', '李秀兰',     'farmer',  '13907931002', '江西省上饶市玉山县樟村镇'),
-('dealer01', 'e10adc3949ba59abbe56e057f20f883e', '绿丰果蔬批发', 'dealer',  '13707931001', '上饶农产品物流园A区12号'),
-('dealer02', 'e10adc3949ba59abbe56e057f20f883e', '鲜达商超采购', 'dealer',  '13707931002', '哈尔滨市哈达果蔬批发市场');
-
--- 种植批次
-INSERT INTO crop_batch (batch_no, farmer_id, crop_name, variety, land_location, plant_date, expect_harvest_date, actual_harvest_date, harvest_weight, status, trace_code, on_sale, price, stock) VALUES
-('BATCH2026D043', 2, '西红柿', '粉冠一号', '江西省上饶市信州区沙溪镇3号大棚', '2026-09-10', '2026-11-30', '2026-11-30', 2000.00, 'HARVESTED', 'TZ26D105618', 1, 5.60, 2000.00);
-
--- 农事记录
-INSERT INTO farming_log (batch_id, log_type, log_date, material, dosage, content) VALUES
-(1, 'SOWING',    '2026-09-10', '粉冠一号种子', '50g',  '大棚育苗播种，棚内温度25度'),
-(1, 'FERTILIZE', '2026-09-25', '腐熟有机肥',   '500kg/亩', '定植前施足底肥'),
-(1, 'PESTICIDE', '2026-10-18', '吡虫啉',       '20g/亩', '防治蚜虫，安全间隔期7天'),
-(1, 'IRRIGATE',  '2026-11-05', NULL,           NULL,     '滴灌浇水2小时'),
-(1, 'FERTILIZE', '2026-11-21', '复合肥N-P-K=15-15-15', '30kg/亩', '结果期追肥');
-
--- 流转记录（用户ID：admin=1 farmer01=2 farmer02=3 dealer01=4 dealer02=5）
-INSERT INTO trace_record (batch_id, from_user, to_user, type, quantity, location, remark) VALUES
-(1, 2, NULL, 'HARVEST',  2000, '上饶市信州区沙溪镇3号大棚', '采收西红柿2000斤'),
-(1, 2, 4,    'INBOUND',  2000, '上饶市信州区农产品物流园A区12号',       '张建国卖给绿丰果蔬批发'),
-(1, 4, 5,    'OUTBOUND', 1500, '上饶物流园→哈尔滨哈达市场',     '绿丰批发发往哈尔滨鲜达商超');
-
--- 检测报告
-INSERT INTO detection_report (batch_id, report_no, institution, report_date, result) VALUES
-(1, 'JC2026D043A', '上饶市食品药品检验检测中心', '2026-12-02', '合格');
-
--- 投诉示例
-INSERT INTO complaint (batch_id, complainant, phone, type, content, status) VALUES
-(1, '王女士', '13806001105', 'QUALITY', '买的西红柿有烂果，希望核实', 'PENDING');
-
--- =============================================
--- 已有数据库升级（新增消费者确认字段，已有数据库需手动执行一次）
--- =============================================
-ALTER TABLE complaint ADD COLUMN consumer_reply TEXT COMMENT '消费者确认回复';
-ALTER TABLE complaint ADD COLUMN consumer_reply_time DATETIME COMMENT '消费者确认时间';

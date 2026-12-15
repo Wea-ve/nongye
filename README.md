@@ -89,7 +89,7 @@ frontend/src/
 mcp/                      veritrace-mcp-server.cjs（零依赖 MCP Server）+ 客户端配置示例
 
 sql/
-├── nongyeplus.sql                基础库表与演示数据
+├── schema.sql                    建表脚本（14 张表，与线上演示库同构）
 ├── ai_knowledge.sql              RAG 知识库（标准类 102 条）
 ├── upgrade_ai_evidence.sql       AI 回答来源/版本与投诉查询码字段升级
 ├── upgrade_trust_consumer.sql    信任者体系表（消费账户/关注/订阅/事件/承诺/履约）
@@ -97,7 +97,7 @@ sql/
 ├── consumer_knowledge_seed.sql   消费场景知识（储存/食用/选购 24 条）
 ├── demo_trust_scenarios.sql      对比批次、订阅到期、超时工单等演示场景
 ├── upgrade_trace_chain.sql       流转记录哈希链字段（prev_hash / record_hash，幂等）
-└── seed_demo.sql                 国赛演示数据（批次、农户、农事日志、检测报告、流转哈希链、承诺与投诉样本，由 scripts/gen_seed_demo.cjs 生成）
+└── seed_demo.sql                 演示数据（线上库快照：批次、农户、农事日志、报告、流转哈希链、承诺与投诉，2026-12-15 导出）
 ```
 
 ## 工程质量
@@ -121,23 +121,28 @@ sql/
 - **防篡改演示**：管理端「溯源查询」→ 输入 `TZ26D105481` → 查看「流转记录防篡改校验」面板；改一条 `trace_record` 后再次校验即可看到断点定位
 - **AI 消费助手**：溯源页点击「问 AI 助手」，真实通义千问模型 + RAG 知识库检索，回答内可见工具调用与知识出处
 - 运行环境：阿里云 ECS（中国香港，免备案）/ Nginx 80 → Spring Boot 8081 / MySQL 8.0，systemd 托管
-- 线上数据（截至 2026-12-15）：44 个批次、36 个可查溯源码、118 条已上链流转记录、43 份检测报告、7 位农户、226 条农事日志、17 起来源可查的消费投诉（5 起待处理）、286 次扫码
+- 线上数据（截至 2026-12-15）：44 个批次、36 个可查溯源码、124 条已上链流转记录、43 份检测报告、7 位农户、226 条农事日志、17 起来源可查的消费投诉（5 起待处理）、292 次扫码（演示期持续累积）
 
 ## 快速启动
 
 ### 1. 初始化数据库
 
 ```bash
-mysql -uroot -p123456 -e "CREATE DATABASE IF NOT EXISTS nongyeplus DEFAULT CHARSET utf8mb4;"
-mysql -uroot -p123456 nongyeplus < sql/nongyeplus.sql
-mysql -uroot -p123456 nongyeplus < sql/ai_knowledge.sql
+# 建表（14 张，与线上演示库同构）
+mysql -uroot -p123456 < sql/schema.sql
+# 导入演示数据（与线上完全一致：44 批次 / 36 溯源码 / 124 条已上链流转 / 43 份报告 / 126 条知识库 / 17 起投诉）
+mysql -uroot -p123456 nongyeplus < sql/seed_demo.sql
+```
+
+`schema.sql` 与 `seed_demo.sql` 均由线上演示库（`47.83.143.75`）在 2026-12-15 导出，导入即可复现演示环境，
+`trace_record` 的 `prev_hash` / `record_hash` 已按服务端规则算好，无需再补链。
+
+若你是从旧版本库升级，仍可按序执行历史升级脚本（均幂等）：
+
+```bash
 mysql -uroot -p123456 nongyeplus < sql/upgrade_ai_evidence.sql
 mysql -uroot -p123456 nongyeplus < sql/upgrade_trust_consumer.sql
-mysql -uroot -p123456 nongyeplus < sql/trust_promise_seed.sql
-mysql -uroot -p123456 nongyeplus < sql/consumer_knowledge_seed.sql
-mysql -uroot -p123456 nongyeplus < sql/demo_trust_scenarios.sql
 mysql -uroot -p123456 nongyeplus < sql/upgrade_trace_chain.sql
-mysql -uroot -p123456 nongyeplus < sql/seed_demo.sql          # 可选：国赛演示数据
 ```
 
 历史流转记录上链（也可在管理端「溯源查询」点按钮）：
@@ -235,4 +240,4 @@ printf '%s\n' \
 - 详细改造方案：[信任者消费助手改造方案.md](./信任者消费助手改造方案.md)
 - AI 可度量评测报告：`docs/ai-eval.md`（原始数据 `docs/ai-eval-run.json`，复现脚本 `scripts/ai_eval.cjs`）
 - 限流验证脚本：`scripts/check_rate_limit.cjs`
-- 演示数据生成器：`scripts/gen_seed_demo.cjs`（生成 `sql/seed_demo.sql`）
+- 演示数据：`sql/seed_demo.sql` 为线上库快照；`scripts/gen_seed_demo.cjs` 为早期生成器，保留仅作参考

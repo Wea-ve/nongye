@@ -133,6 +133,18 @@ size="small" effect="dark"
             </div>
             <div class="pm-note">承诺由农户事前公示，兑现结果由系统按真实流转时间自动判定，不可事后修改。</div>
           </template>
+          <div v-else-if="promiseSummary">
+            <div class="pm-list">
+              <div class="pm-item">
+                <el-tag size="small" effect="plain" type="info">公开承诺</el-tag>
+                <div class="pm-body">
+                  <div class="pm-type">农户承诺</div>
+                  <div class="pm-remark">{{ promiseSummary }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="pm-note">该承诺由农户文字公示，未拆分为可自动核验的指标。</div>
+          </div>
           <el-empty v-else description="该农户还没设置公开承诺" :image-size="70" />
         </el-card>
 
@@ -351,6 +363,11 @@ const errorHint = computed<string>(() => {
   return '请确认二维码或链接是否完整；若刚从包装上扫码，可联系农户核实该批次是否已生成溯源码'
 })
 const saving = ref<boolean>(false)
+// 农户只写了文字承诺、未拆分核验指标时，展示公示原文而不是空状态
+const promiseSummary = computed<string>(() => {
+  const p = d.value.promise as { batch?: { promiseSummary?: string | null } } | undefined
+  return String(p?.batch?.promiseSummary || '').trim()
+})
 const complaintVisible = ref<boolean>(false)
 const justComplained = computed<boolean>(() => route.query.complained === '1')
 
