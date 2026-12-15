@@ -39,6 +39,12 @@
               </div>
             </div>
           </div>
+          <div v-if="loading" class="ai-phase-bar">
+            <span v-for="(p, pi) in PHASES" :key="p" class="ai-phase"
+                  :class="{ done: phase > pi, active: phase === pi }">
+              <i class="ai-phase-dot"></i>{{ p }}
+            </span>
+          </div>
           <div v-if="loading && !hasStreaming" class="ai-msg bot">
             <div class="ai-bubble typing">
               <div v-if="!steps.length">正在思考…</div>
@@ -56,7 +62,11 @@
         <div class="ai-input">
           <input ref="fileEl" type="file" accept="image/*" class="ai-file" @change="onPickImage" />
           <button class="ai-cam" title="上传照片提问" @click="fileEl && fileEl.click()" :disabled="loading">📷</button>
-          <el-input v-model="input" placeholder="输入问题，回车发送" :disabled="loading"
+          <button v-if="speechSupported" class="ai-cam ai-mic" :class="{ on: listening }"
+                  :title="listening ? '正在收音，点击结束' : '语音提问'" @click="onMic" :disabled="loading">
+            {{ listening ? '⏹' : '🎤' }}
+          </button>
+          <el-input v-model="input" :placeholder="listening ? '正在听…请说话' : '输入问题，回车发送'" :disabled="loading"
                     @keyup.enter="send" clearable />
           <el-button type="primary" :loading="loading" @click="send">发送</el-button>
         </div>
@@ -73,6 +83,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import http from '../api/http'
+import { useSpeechInput } from '../composables/useSpeechInput'
 
 interface ToolBadge {
   label: string
@@ -130,6 +141,33 @@ const imagePending = ref<string>('')   // 待发送图片 data URL
 const previewUrl = ref<string>('')     // 放大预览
 const steps = ref<StreamEvent[]>([])   // 实时工具/识别步骤
 const hasStreaming = computed<boolean>(() => messages.value.some(m => m.streaming))
+
+/** 思考阶段：0 理解问题 / 1 调用工具 / 2 生成回答 / 3 核对依据 */
+const PHASES = ['理解问题', '调用工具', '生成回答', '核对依据'] as const
+const phase = computed<number>(() => {
+  if (!loading.value) return PHASES.length
+  if (hasStreaming.value) return 2
+  if (steps.value.length) return 1
+  return 0
+})
+
+// ---------- 语音提问：浏览器原生识别，识别结果直接填入输入框 ----------
+let speechBase = ''
+const { supported: speechSupported, listening, toggle: toggleSpeech } = useSpeechInput((text, isFinal) => {
+  if (isFinal) {
+    speechBase = (speechBase + text).trim()
+    input.value = speechBase
+  } else {
+    // 临时结果实时预览，不污染已输入的正文
+    input.value = (speechBase + text).trim()
+  }
+})
+
+/** 点击麦克风：首次开始前记录已输入内容，结束时保留 */
+function onMic(): void {
+  if (!listening.value) speechBase = input.value
+  toggleSpeech()
+}
 
 /** 依据类型 → 展示文案 */
 const sourceTypeMap: Record<string, string> = {
@@ -463,6 +501,29 @@ export async function chatStream(
 }
 .ai-step { display: flex; align-items: flex-start; gap: 4px; color: #4a674e; }
 .ai-step-dot { color: #2e7d32; font-weight: 700; }
+/* AI 思考阶段条：让"AI 在做什么"可见 */
+.ai-phase-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin: 0 0 8px; padding: 6px 10px;
+  background: #fff; border: 1px solid #e3eee4; border-radius: 20px;
+}
+.ai-phase {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: #a5b5a7;
+}
+.ai-phase-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #d6e4d8;
+}
+.ai-phase.done { color: #7fa683; }
+.ai-phase.done .ai-phase-dot { background: #9ccc9f; }
+.ai-phase.active { color: #1b5e20; font-weight: 600; }
+.ai-phase.active .ai-phase-dot {
+  background: #2e7d32; animation: ai-pulse 1s ease-in-out infinite;
+}
+@keyframes ai-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, .45); }
+  50% { box-shadow: 0 0 0 4px rgba(46, 125, 50, 0); }
+}
 .ai-sources { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #dcecdc; }
 .ai-sources-title { font-size: 11px; color: #7d8f81; margin-bottom: 4px; }
 .ai-source-item { font-size: 11px; color: #4a674e; line-height: 1.6; }
@@ -487,6 +548,15 @@ export async function chatStream(
   font-size: 16px; cursor: pointer; padding: 0 10px;
 }
 .ai-cam:disabled { opacity: .5; cursor: not-allowed; }
+/* 收音中：红色描边 + 呼吸动画，明确告知正在采集语音 */
+.ai-mic.on {
+  border-color: #e53935; color: #e53935; background: #fff5f5;
+  animation: ai-rec 1.2s ease-in-out infinite;
+}
+@keyframes ai-rec {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, .35); }
+  50% { box-shadow: 0 0 0 5px rgba(229, 57, 53, 0); }
+}
 .ai-preview-mask {
   position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.7);
   display: flex; align-items: center; justify-content: center; cursor: zoom-out;

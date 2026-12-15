@@ -59,7 +59,7 @@ size="small" effect="plain"
         <el-card shadow="never" class="t-card">
           <template #header>🌱 种得怎么样？</template>
           <div class="trust-score-wrap">
-            <div class="trust-score-big">{{ data.trustStats.avgTrustScore.toFixed(1) }}</div>
+            <div class="trust-score-big">{{ (data.trustStats.avgTrustScore ?? 0).toFixed(1) }}</div>
             <div class="trust-score-unit">平均可信指数 / 100</div>
           </div>
           <div class="trust-levels">

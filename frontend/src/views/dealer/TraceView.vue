@@ -14,9 +14,9 @@
       <template v-if="d.batch">
         <el-descriptions :column="3" border size="large" style="margin-bottom: 18px">
           <el-descriptions-item label="批次号">{{ d.batch.batchNo }}</el-descriptions-item>
-          <el-descriptions-item label="作物">{{ d.batch.cropName }}</el-descriptions-item>
+          <el-descriptions-item label="作物">{{ d.batch.cropName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="品种">{{ d.batch.variety || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="农户">{{ d.batch.farmerName }}</el-descriptions-item>
+          <el-descriptions-item label="农户">{{ d.batch.farmerName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="采收日期">{{ fmtDate(d.batch.actualHarvestDate) }}</el-descriptions-item>
           <el-descriptions-item label="状态">
             <el-tag :type="batchStatusMap[d.batch.status]?.type" size="small">{{ batchStatusMap[d.batch.status]?.text }}</el-tag>

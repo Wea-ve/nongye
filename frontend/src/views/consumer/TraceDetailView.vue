@@ -53,7 +53,7 @@ v-if="justComplained" type="success" :closable="false" show-icon class="t-card"
             <div class="rel-avatar">{{ (d.farmer.name || '农').slice(0, 1) }}</div>
             <div>
               <div class="rel-name">
-                {{ d.farmer.name }}
+                {{ d.farmer.name || '本地农户' }}
                 <el-tag size="small" effect="plain" type="success">实名农户</el-tag>
               </div>
               <div class="rel-meta">

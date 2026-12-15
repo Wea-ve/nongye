@@ -15,9 +15,9 @@ v-model="traceCode" placeholder="输入溯源码查询批次" clearable style="w
       <template v-if="batch">
         <el-descriptions :column="3" border size="large" style="margin-bottom: 18px">
           <el-descriptions-item label="批次号">{{ batch.batchNo }}</el-descriptions-item>
-          <el-descriptions-item label="作物">{{ batch.cropName }}</el-descriptions-item>
+          <el-descriptions-item label="作物">{{ batch.cropName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="品种">{{ batch.variety || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="农户">{{ batch.farmerName }}</el-descriptions-item>
+          <el-descriptions-item label="农户">{{ batch.farmerName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="产地">{{ batch.landLocation || '-' }}</el-descriptions-item>
           <el-descriptions-item label="状态">
             <el-tag :type="batchStatusMap[batch.status]?.type" size="small">{{ batchStatusMap[batch.status]?.text }}</el-tag>

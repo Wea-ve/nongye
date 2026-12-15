@@ -107,6 +107,12 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
             </div>
 
             <!-- 正在思考 / 步骤 -->
+            <div v-if="loading" class="chat-phase-bar">
+              <span v-for="(p, pi) in PHASES" :key="p" class="chat-phase"
+                    :class="{ done: phase > pi, active: phase === pi }">
+                <i class="chat-phase-dot"></i>{{ p }}
+              </span>
+            </div>
             <div v-if="loading && !hasStreaming" class="chat-msg bot">
               <div class="chat-bubble chat-thinking">
                 <div v-if="!steps.length">正在思考…</div>
@@ -127,8 +133,12 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
             <el-tooltip content="拍照或上传图片，AI 先识别再结合批次数据回答" placement="top">
               <el-button class="img-btn" size="large" :disabled="loading" @click="fileEl?.click()">📷</el-button>
             </el-tooltip>
+            <el-tooltip v-if="speechSupported" :content="listening ? '正在收音，点击结束' : '语音提问'" placement="top">
+              <el-button class="img-btn mic-btn" :class="{ on: listening }" size="large"
+                         :disabled="loading" @click="onMic">{{ listening ? '⏹' : '🎤' }}</el-button>
+            </el-tooltip>
             <el-input
-v-model="input" placeholder="问我：这箱菜怎么存？什么时候再买？"
+v-model="input" :placeholder="listening ? '正在听…请说话' : '问我：这箱菜怎么存？什么时候再买？'"
                       :disabled="loading" @keyup.enter="send" clearable
                       size="large" />
             <el-button type="primary" size="large" :loading="loading" @click="send">发送</el-button>
@@ -146,6 +156,7 @@ import { ElMessage } from 'element-plus'
 import http from '../../api/http'
 import { consumer, fetchConsumerMe } from '../../store/auth'
 import { chatStream, sourceTypeMap, type ChatMessage, type ChatPayload, type StreamEvent } from '../../components/AiChat.vue'
+import { useSpeechInput } from '../../composables/useSpeechInput'
 
 const route = useRoute()
 const router = useRouter()
@@ -160,6 +171,31 @@ const messages = ref<ChatMessage[]>([])
 const bodyEl = ref<HTMLElement | null>(null)
 const steps = ref<StreamEvent[]>([])
 const hasStreaming = computed<boolean>(() => messages.value.some(m => m.streaming))
+
+/** 思考阶段：0 理解问题 / 1 调用工具 / 2 生成回答 / 3 核对依据 */
+const PHASES = ['理解问题', '调用工具', '生成回答', '核对依据'] as const
+const phase = computed<number>(() => {
+  if (!loading.value) return PHASES.length
+  if (hasStreaming.value) return 2
+  if (steps.value.length) return 1
+  return 0
+})
+
+// ---------- 语音提问：浏览器原生识别，识别结果填入输入框 ----------
+let speechBase = ''
+const { supported: speechSupported, listening, toggle: toggleSpeech } = useSpeechInput((text, isFinal) => {
+  if (isFinal) {
+    speechBase = (speechBase + text).trim()
+    input.value = speechBase
+  } else {
+    input.value = (speechBase + text).trim()
+  }
+})
+
+function onMic(): void {
+  if (!listening.value) speechBase = input.value
+  toggleSpeech()
+}
 
 let sessionId = `s-${Date.now()}-${Math.floor(Math.random() * 100000)}`
 let streamIndex = -1
@@ -463,6 +499,26 @@ onMounted(async () => {
 .chat-step { display: flex; align-items: flex-start; gap: 4px; color: #4a674e; font-size: 13px; }
 .chat-step-dot { color: #2e7d32; font-weight: 700; }
 
+/* AI 思考阶段条：让"AI 在做什么"可见 */
+.chat-phase-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 8px; padding: 6px 12px;
+  background: #fff; border: 1px solid #e3eee4; border-radius: 20px;
+  align-self: flex-start;
+}
+.chat-phase { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #a5b5a7; }
+.chat-phase-dot { width: 6px; height: 6px; border-radius: 50%; background: #d6e4d8; }
+.chat-phase.done { color: #7fa683; }
+.chat-phase.done .chat-phase-dot { background: #9ccc9f; }
+.chat-phase.active { color: #1b5e20; font-weight: 600; }
+.chat-phase.active .chat-phase-dot {
+  background: #2e7d32; animation: phase-pulse 1s ease-in-out infinite;
+}
+@keyframes phase-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, .45); }
+  50% { box-shadow: 0 0 0 4px rgba(46, 125, 50, 0); }
+}
+
 /* 工具徽章 */
 .chat-tools { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
 .chat-tool-chip {
@@ -485,6 +541,15 @@ onMounted(async () => {
 .chat-input .el-input { flex: 1; }
 .hidden-file { display: none; }
 .img-btn { padding: 0 14px; font-size: 18px; }
+/* 收音中的语音按钮：红色描边 + 呼吸动画 */
+.mic-btn.on {
+  border-color: #e53935; color: #e53935; background: #fff5f5;
+  animation: mic-rec 1.2s ease-in-out infinite;
+}
+@keyframes mic-rec {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, .35); }
+  50% { box-shadow: 0 0 0 6px rgba(229, 57, 53, 0); }
+}
 .chat-img-preview {
   display: flex; align-items: center; gap: 10px;
   padding: 8px 12px; border-top: 1px dashed #e2ece5; background: #f8fbf8;
