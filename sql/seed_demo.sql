@@ -103,7 +103,7 @@ SELECT 'BATCH2026D011', u.id, '黄瓜', '津优35号', '江西省上饶市广信
        '不使用违禁农药，采前 7 天停药，批次信息真实可查'
 FROM sys_user u WHERE u.username = 'zhouguifang';
 INSERT IGNORE INTO crop_batch (batch_no, farmer_id, crop_name, variety, land_location, plant_date, expect_harvest_date, actual_harvest_date, harvest_weight, status, trace_code, qr_code_path, deleted, on_sale, price, stock, subscribe_open, promise_summary)
-SELECT 'BATCH2026D012', u.id, '西红柿', '粉冠一号', '江西省上饶市信州区沙溪镇', '2026-07-07', '2026-10-10',
+SELECT 'BATCH2026D012', u.id, '西红柿', '千禧', '江西省上饶市信州区沙溪镇', '2026-07-07', '2026-10-10',
        '2026-10-10', 1550.00,
        'SOLD', 'TZ26D101508', NULL, 0, 1, 5.60, 1550.00, 1,
        '不使用违禁农药，采前 7 天停药，批次信息真实可查'
