@@ -128,4 +128,32 @@ body {
   .stat-card { padding: 14px; }
   .stat-card .stat-value { font-size: 20px; }
   .trace-hero { padding: 20px 16px; }
+
+  /* 弹窗在窄屏不贴边：组件里写的固定像素宽度统一改为随屏宽收缩 */
+  .el-dialog {
+    width: calc(100vw - 28px) !important;
+    max-width: calc(100vw - 28px) !important;
+    margin-top: 5vh !important;
+    margin-bottom: 5vh !important;
+  }
+  .el-dialog__header { padding: 16px 16px 8px !important; }
+  .el-dialog__body { padding: 12px 16px !important; max-height: 74vh; overflow-y: auto; }
+  .el-dialog__footer { padding: 8px 16px 16px !important; }
+  .el-message-box {
+    width: calc(100vw - 40px) !important;
+    max-width: calc(100vw - 40px) !important;
+  }
+  /* 消费者页顶部导航：品牌不折行、链接换行靠右 */
+  .t-brand { flex: none; white-space: nowrap; font-size: 15px !important; letter-spacing: 0 !important; }
+  .t-links { flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px !important; }
+  .t-links a { font-size: 13px !important; }
+  .t-nav { padding: 10px 14px !important; gap: 8px; }
+  /* 长文案与数字不撑破卡片 */
+  .rel-meta, .hero-code, .ev-line { word-break: break-word; }
+  /* 表格横向滚动，避免整页被撑宽 */
+  .el-table { font-size: 13px; }
+  .el-drawer { width: 92vw !important; }
+  .el-dialog__title { font-size: 16px; }
+  /* 长按钮组在窄屏换行 */
+  .dc-actions .el-button, .el-dialog__footer .el-button { margin-left: 0 !important; }
 }

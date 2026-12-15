@@ -28,10 +28,10 @@
 v-if="justComplained" type="success" :closable="false" show-icon class="t-card"
                   :title="`投诉已提交！您的查询码为 ${$route.query.cid}，可用手机号或查询码在「投诉查询」页跟踪进度`" />
 
-        <!-- Hero 卡片 -->
+        <!-- Hero 卡片：首屏即给分数与结论（手机端扫码第一眼就能看到） -->
         <div class="trace-hero">
           <div class="hero-row">
-            <div>
+            <div class="hero-left">
               <div class="hero-crop">🥬 {{ d.batch.cropName }}</div>
               <div class="hero-sub">
                 <el-tag effect="dark" type="info" size="small" style="background: rgba(255,255,255,.2); border: none">
@@ -40,10 +40,17 @@ v-if="justComplained" type="success" :closable="false" show-icon class="t-card"
                 <span class="hero-code">溯源码：{{ d.batch.traceCode }}</span>
               </div>
             </div>
-            <div class="hero-badge" v-if="(d.nodeCount || 0) > 0">
-              <div class="badge-num">{{ d.nodeCount }}</div>
-              <div class="badge-text">可信流转节点</div>
+            <div class="hero-score" v-if="d.trust">
+              <div class="hs-num">{{ d.trust.score }}</div>
+              <div class="hs-label">可信指数</div>
             </div>
+          </div>
+          <div class="hero-verdict" v-if="d.decision">
+            <span class="hv-chip" :class="'hv-' + (d.decision.level || 'GREEN')">{{ d.decision.verdict }}</span>
+            <span class="hv-text">{{ d.decision.advice }}</span>
+          </div>
+          <div class="hero-meta" v-if="(d.nodeCount || 0) > 0">
+            ✓ {{ d.nodeCount }} 个可信流转节点已上链校验
           </div>
         </div>
 
@@ -495,13 +502,22 @@ async function genHealthReport(): Promise<void> {
 .hero-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .hero-crop { font-size: 30px; font-weight: 800; letter-spacing: 2px; }
 .hero-sub { margin-top: 10px; display: flex; align-items: center; gap: 10px; }
+.hero-left { min-width: 0; }
 .hero-code { color: rgba(255, 255, 255, .85); font-size: 14px; font-family: monospace; }
-.hero-badge {
-  text-align: center; background: rgba(255, 255, 255, .16);
-  border: 1px solid rgba(255, 255, 255, .4); border-radius: 14px; padding: 10px 18px;
+.hero-score {
+  flex: none; text-align: center; padding: 8px 20px;
+  background: rgba(255, 255, 255, .16);
+  border: 1px solid rgba(255, 255, 255, .4); border-radius: 14px;
 }
-.badge-num { font-size: 26px; font-weight: 800; }
-.badge-text { font-size: 12px; color: rgba(255, 255, 255, .85); }
+.hs-num { font-size: 34px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.hs-label { font-size: 12px; color: rgba(255, 255, 255, .85); margin-top: 2px; }
+.hero-verdict { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hv-chip { padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; flex: none; }
+.hv-GREEN { background: rgba(255, 255, 255, .94); color: #1b5e20; }
+.hv-YELLOW { background: #ffe082; color: #7a4d00; }
+.hv-RED { background: #ffcdd2; color: #a02b25; }
+.hv-text { font-size: 13px; color: rgba(255, 255, 255, .88); line-height: 1.6; }
+.hero-meta { margin-top: 10px; font-size: 12.5px; color: rgba(255, 255, 255, .8); }
 .flow-item { line-height: 1.9; }
 .flow-meta { margin-left: 10px; color: #666; font-size: 13px; }
 .flow-time { margin-left: 10px; color: #999; font-size: 12.5px; }
@@ -608,7 +624,12 @@ async function genHealthReport(): Promise<void> {
 
 @media (max-width: 768px) {
   .hero-crop { font-size: 24px; }
-  .t-links { gap: 12px; }
+  .hero-score { padding: 6px 14px; border-radius: 12px; }
+  .hs-num { font-size: 28px; }
+  .hv-text { font-size: 12.5px; }
+  .t-links { gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .t-nav { padding: 10px 14px; }
+  .t-links a { font-size: 13px; }
 }
 
 /* ===== 桌面端适配：两栏瀑布，撑满屏幕 ===== */
