@@ -33,9 +33,16 @@ v-model="keyword" placeholder="搜索批次号 / 作物名" clearable style="wid
         </el-table-column>
         <el-table-column label="操作" width="230" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="$router.push(`/farmer/batch/${row.id}/logs`)">农事记录</el-button>
-            <el-button v-if="row.status === 'PLANTING'" size="small" type="primary" @click="openHarvest(row)">采收登记</el-button>
-            <el-button v-if="row.traceCode" size="small" success @click="showQr(row)">溯源码</el-button>
+            <div class="op-row">
+              <el-button text size="small" @click="$router.push(`/farmer/batch/${row.id}/logs`)">农事记录</el-button>
+              <el-button v-if="row.traceCode" text size="small" type="success" @click="showQr(row)">溯源码</el-button>
+              <el-button
+                v-if="row.status === 'PLANTING'" size="small" type="primary" plain
+                @click="openHarvest(row)"
+              >
+                <el-icon style="margin-right: 4px"><Check /></el-icon>采收登记
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -61,7 +68,7 @@ v-model="keyword" placeholder="搜索批次号 / 作物名" clearable style="wid
     </el-dialog>
 
     <!-- 采收登记 -->
-    <el-dialog v-model="harvestVisible" title="采收登记（生成溯源码）" width="440px">
+    <el-dialog v-model="harvestVisible" title="采收登记" width="440px">
       <el-alert
 type="info" :closable="false" style="margin-bottom: 14px"
                 :title="`批次：${harvestBatch?.batchNo} · ${harvestBatch?.cropName}`" />
@@ -74,7 +81,7 @@ type="info" :closable="false" style="margin-bottom: 14px"
           <span style="margin-left: 8px; color: #999">斤</span>
         </el-form-item>
       </el-form>
-      <el-alert type="warning" :closable="false" title="登记后自动生成溯源码与二维码，批次状态变为已采收" />
+      <el-alert type="warning" :closable="false" title="登记后回填采收日期与重量，批次状态变为已采收（溯源码建档时已生成）" />
       <template #footer>
         <el-button @click="harvestVisible = false">取消</el-button>
         <el-button type="primary" :loading="saving" @click="saveHarvest">确认采收</el-button>
@@ -138,7 +145,7 @@ async function saveAdd(): Promise<void> {
   saving.value = true
   try {
     await http.post('/api/farmer/batches', addForm)
-    ElMessage.success('批次已创建')
+    ElMessage.success('批次已创建，溯源码已自动生成')
     addVisible.value = false
     load()
   } catch { /* 已提示 */ } finally { saving.value = false }
@@ -182,3 +189,14 @@ const showQr = (row: CropBatch): void => {
 
 onMounted(load)
 </script>
+
+<style scoped>
+.op-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.op-row .el-button + .el-button { margin-left: 0; }
+.op-row .el-button--primary { margin-left: auto; }
+</style>

@@ -10,8 +10,13 @@
     </header>
 
     <div class="t-body">
+      <section class="cq-hero">
+        <h2>📢 我要投诉</h2>
+        <p>遇到变质、缺斤少两或信息不实？填写下方表单提交，工作人员会尽快核实处理</p>
+      </section>
+
       <el-card shadow="never" class="t-card">
-        <template #header>📢 我要投诉</template>
+        <template #header>投诉表单</template>
         <el-form label-width="90px">
           <el-form-item label="溯源码">
             <el-input v-model="traceCode" placeholder="选填：包装上的溯源码，如 TZ3F2A..." clearable>

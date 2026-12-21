@@ -10,8 +10,13 @@
     </header>
 
     <div class="t-body">
+      <section class="cq-hero">
+        <h2>📨 投诉进度查询</h2>
+        <p>输入手机号或查询码，跟踪工单处理进度、管理员回复与办结反馈</p>
+      </section>
+
       <el-card shadow="never" class="t-card">
-        <template #header>🔍 投诉进度查询</template>
+        <template #header>🔍 查询条件</template>
         <div style="display: flex; gap: 10px; flex-wrap: wrap">
           <el-input
 v-model="keyword" placeholder="输入手机号或查询码" clearable
@@ -25,6 +30,10 @@ v-model="keyword" placeholder="输入手机号或查询码" clearable
       <el-alert
 v-if="justSubmitted" type="success" :closable="false" show-icon class="t-card"
                 :title="`投诉提交成功！查询码 ${keyword} ，请截图保存，后续凭此查询进度`" />
+
+      <el-empty
+v-if="!loading && !searched && !list.length"
+                description="输入手机号或查询码，查询投诉处理进度" />
 
       <el-empty
 v-if="!loading && searched && !list.length"

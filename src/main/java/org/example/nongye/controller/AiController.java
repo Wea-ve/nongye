@@ -60,7 +60,7 @@ public class AiController {
     private String model;
 
     /** 多模态视觉模型（识别消费者上传的照片） */
-    @Value("${ai.vl-model:qwen-vl-max-latest}")
+    @Value("${ai.vl-model:qwen3-vl-plus}")
     private String vlModel;
 
     /**

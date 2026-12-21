@@ -25,9 +25,11 @@ v-model="keyword" placeholder="搜索批次号 / 作物名" clearable style="wid
           <template #default="{ row }">{{ fmtDate(row.plantDate) }}</template>
         </el-table-column>
         <el-table-column label="采收日期" width="110">
-          <template #default="{ row }">{{ fmtDate(row.actualHarvestDate) }}</template>
+          <template #default="{ row }">{{ row.actualHarvestDate ? fmtDate(row.actualHarvestDate) : '待采收' }}</template>
         </el-table-column>
-        <el-table-column prop="harvestWeight" label="重量(斤)" width="100" />
+        <el-table-column label="重量(斤)" width="100">
+          <template #default="{ row }">{{ row.harvestWeight ?? '待采收' }}</template>
+        </el-table-column>
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
             <el-tag :type="batchStatusMap[row.status]?.type" size="small">{{ batchStatusMap[row.status]?.text }}</el-tag>
@@ -38,7 +40,7 @@ v-model="keyword" placeholder="搜索批次号 / 作物名" clearable style="wid
             <el-link v-if="row.traceCode" type="primary" @click="openTrace(row)">
               <span style="font-family: monospace">{{ row.traceCode }}</span>
             </el-link>
-            <span v-else style="color: #999">-</span>
+            <span v-else style="color: #999">待赋码</span>
           </template>
         </el-table-column>
       </el-table>

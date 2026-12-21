@@ -7,6 +7,7 @@
 --   1. 需先执行 sql/schema.sql 建表；脚本先清空各表再写入，可重复执行
 --   2. trace_record 的 prev_hash / record_hash 已按服务端规则计算，导入后即可演示防篡改校验
 --   3. 演示入口：溯源码 TZ26D105618（BATCH2026D043，张建国 / 西红柿 粉冠一号）
+--   4. 各表日期由脚本末尾“日期归一化”段按导入当天动态生成，重新导入后近 7 天趋势图不会为空
 -- =============================================
 
 USE nongyeplus;
@@ -112,5 +113,106 @@ LOCK TABLES `trust_promise` WRITE;
 INSERT INTO `trust_promise` (`id`, `batch_id`, `farmer_id`, `promise_type`, `promise_value`, `evidence_path`, `status`, `create_time`) VALUES (1,1,2,'FRESH','24h','采收当日 9:00 采摘，同城冷链当日入库','ACTIVE','2026-11-10 09:28:49'),(2,1,2,'HARVEST_DATE','2026-11-30','按约定采收日前后 3 天内采收','ACTIVE','2026-11-10 09:28:49'),(3,1,2,'QUALITY','无农残、不打蜡，已通过第三方检测','检测报告编号见检测报告页','ACTIVE','2026-11-10 09:28:49'),(9,17,2,'FRESH','24h',NULL,'ACTIVE','2026-12-15 14:49:18'),(10,17,2,'HARVEST_DATE','2026-10-10',NULL,'ACTIVE','2026-12-15 14:49:18'),(11,17,2,'QUALITY','无农残、不打蜡，已通过第三方检测',NULL,'ACTIVE','2026-12-15 14:49:18');
 
 UNLOCK TABLES;
+
+-- =============================================
+-- 日期归一化（导入当天动态生成，避免近 7 天趋势图过期为空）
+-- 上方 INSERT 保留批次/作物/哈希等固定业务数据；本段在导入时按当前日期
+-- 重算时间：流转与扫码记录铺到最近 7 天，其余表整体平移保持内部间隔。
+-- =============================================
+
+-- 1) 流转记录：按批次锚定最近 7 天，组内按阶段分配时段（采收 → 入库 → 出库）
+SET @b = 0;
+UPDATE trace_record t
+JOIN (
+  SELECT batch_id, MIN(bn) AS bn FROM (
+    SELECT batch_id, (@b := @b + 1) - 1 AS bn
+    FROM (SELECT DISTINCT batch_id FROM trace_record ORDER BY batch_id) x
+  ) y GROUP BY batch_id
+) b ON t.batch_id = b.batch_id
+SET t.operate_time = CONCAT(
+  DATE_SUB(CURDATE(), INTERVAL (b.bn DIV 5) DAY), ' ',
+  CASE t.type
+    WHEN 'HARVEST' THEN '08:30:00'
+    WHEN 'INBOUND' THEN '09:10:00'
+    ELSE '16:25:00'
+  END
+);
+
+-- 2) 扫码日志：按 id 顺序按比例铺到最近 7 天，时段分布在白天
+SET @r = 0;
+SET @total = (SELECT COUNT(*) FROM scan_log);
+UPDATE scan_log s
+JOIN (
+  SELECT id, (@r := @r + 1) - 1 AS rn FROM scan_log ORDER BY id
+) x ON s.id = x.id
+SET s.scan_time = CONCAT(
+  DATE_SUB(CURDATE(), INTERVAL FLOOR(x.rn * 7 / @total) DAY), ' ',
+  LPAD(8 + (x.rn MOD 10), 2, '0'), ':', LPAD((x.rn * 7) MOD 60, 2, '0'), ':00'
+);
+
+-- 3) 批次：整体平移，保持播种/采收间隔，最新批次对齐到导入当天
+SET @off = DATEDIFF(CURDATE(), (SELECT MAX(create_time) FROM crop_batch));
+UPDATE crop_batch SET
+  plant_date          = DATE_ADD(plant_date, INTERVAL @off DAY),
+  expect_harvest_date = DATE_ADD(expect_harvest_date, INTERVAL @off DAY),
+  actual_harvest_date  = DATE_ADD(actual_harvest_date, INTERVAL @off DAY),
+  create_time        = DATE_ADD(create_time, INTERVAL @off DAY);
+
+-- 4) 农事日志：整体平移
+SET @off = DATEDIFF(CURDATE(), (SELECT MAX(create_time) FROM farming_log));
+UPDATE farming_log SET
+  log_date    = DATE_ADD(log_date, INTERVAL @off DAY),
+  create_time = DATE_ADD(create_time, INTERVAL @off DAY);
+
+-- 5) 检测报告：整体平移
+SET @off = DATEDIFF(CURDATE(), (SELECT MAX(create_time) FROM detection_report));
+UPDATE detection_report SET
+  report_date = DATE_ADD(report_date, INTERVAL @off DAY),
+  create_time = DATE_ADD(create_time, INTERVAL @off DAY);
+
+-- 6) 投诉工单：整体平移（空时间列保持 NULL）
+SET @off = DATEDIFF(CURDATE(), (SELECT MAX(create_time) FROM complaint));
+UPDATE complaint SET
+  create_time         = DATE_ADD(create_time, INTERVAL @off DAY),
+  reply_time          = DATE_ADD(reply_time, INTERVAL @off DAY),
+  consumer_reply_time = DATE_ADD(consumer_reply_time, INTERVAL @off DAY),
+  first_reply_time    = DATE_ADD(first_reply_time, INTERVAL @off DAY);
+
+-- 7) 信任承诺：整体平移
+SET @off = DATEDIFF(CURDATE(), (SELECT MAX(create_time) FROM trust_promise));
+UPDATE trust_promise SET create_time = DATE_ADD(create_time, INTERVAL @off DAY);
+
+-- 8) 消费者账号：整体平移
+SET @off = DATEDIFF(CURDATE(), (SELECT MAX(create_time) FROM consumer_account));
+UPDATE consumer_account SET
+  last_active_time = DATE_ADD(last_active_time, INTERVAL @off DAY),
+  create_time      = DATE_ADD(create_time, INTERVAL @off DAY);
+
+-- 9) 消费者行为事件：整体平移
+SET @off = DATEDIFF(CURDATE(), (SELECT MAX(create_time) FROM consumer_event));
+UPDATE consumer_event SET create_time = DATE_ADD(create_time, INTERVAL @off DAY);
+
+-- 10) 关注记录：整体平移
+SET @off = DATEDIFF(CURDATE(), (SELECT MAX(create_time) FROM consumer_follow));
+UPDATE consumer_follow SET create_time = DATE_ADD(create_time, INTERVAL @off DAY);
+
+-- 11) 订阅预订：整体平移（下次推送日期一并平移）
+SET @off = DATEDIFF(CURDATE(), (SELECT MAX(create_time) FROM consumer_subscription));
+UPDATE consumer_subscription SET
+  next_date   = DATE_ADD(next_date, INTERVAL @off DAY),
+  create_time = DATE_ADD(create_time, INTERVAL @off DAY);
+
+-- 12) 种植中批次补赋溯源码（建档即赋码，历史种子数据补齐空码）
+UPDATE crop_batch SET trace_code = CONCAT('TZ', UPPER(SUBSTRING(REPLACE(UUID(),'-',''),1,12)))
+WHERE status = 'PLANTING' AND (trace_code IS NULL OR trace_code = '');
+
+-- 13) 入库地点兜底：修正空值或字符集异常产生的问号，按经销商回填标准点位
+UPDATE trace_record SET location = CASE to_user
+  WHEN 4 THEN '寿光农产品物流园A区12号'
+  WHEN 5 THEN '哈尔滨市哈达果蔬批发市场'
+  WHEN 7 THEN '哈尔滨市道外区南极街46号'
+  ELSE location
+END
+WHERE type = 'INBOUND' AND (location IS NULL OR location = '' OR location = '????');
 
 SET FOREIGN_KEY_CHECKS = 1;

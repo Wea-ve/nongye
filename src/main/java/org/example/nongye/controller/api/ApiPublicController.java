@@ -27,7 +27,7 @@ public class ApiPublicController {
     private CropBatchMapper batchMapper;
 
     /**
-     * 已生成溯源码的批次列表（农户采收时自动生成）
+     * 已生成溯源码的批次列表（批次建档时自动赋码）
      */
     @GetMapping("/trace-codes")
     public ApiResult<List<Map<String, Object>>> traceCodes(@RequestParam(required = false) String keyword) {

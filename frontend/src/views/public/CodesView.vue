@@ -15,7 +15,7 @@
 
     <section class="cd-hero">
       <h1>输入溯源码，查这一批的全部来历</h1>
-      <p>溯源码由农户完成采收登记时自动生成，一码一批。扫码或输码即可看到种植、农事、检测与流通全链路，无需登录。</p>
+      <p>溯源码在批次建档时自动生成，一码一批。扫码或输码即可看到种植、农事、检测与流通全链路，无需登录。</p>
       <div class="cd-search">
         <el-input v-model="keyword" size="large" placeholder="如 TZ26D105618 或 TZA3F91C4D2B7E" clearable @keyup.enter="doSearch">
           <template #prefix>🔖</template>
@@ -27,7 +27,7 @@
 
     <section class="cd-body" v-loading="loading">
       <div v-if="!list.length" class="cd-empty">
-        {{ all.length ? '没有匹配的溯源码，换个关键词试试' : '暂无溯源码，请先在农户端完成采收登记' }}
+        {{ all.length ? '没有匹配的溯源码，换个关键词试试' : '暂无溯源码，请先在农户端建档批次' }}
       </div>
       <div class="cd-grid">
         <article v-for="b in list" :key="b.traceCode" class="cd-card">
@@ -54,7 +54,7 @@
       </div>
     </section>
 
-    <footer class="cd-foot">二维码由农户采收时生成，指向 /trace/溯源码，手机扫码可直接打开</footer>
+    <footer class="cd-foot">二维码随批次建档生成，指向 /trace/溯源码，手机扫码可直接打开</footer>
   </div>
 </template>
 

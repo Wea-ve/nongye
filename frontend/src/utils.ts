@@ -59,6 +59,17 @@ export const complaintTypeMap: Record<string, string> = {
   OTHER: '其他'
 }
 
+/** 流转记录接收方展示：无具名接收方时按类型给业务化表述，出库从备注提取下游名称 */
+export function receiverText(r: { type?: string; toUserName?: string | null; remark?: string | null }): string {
+  if (r.toUserName) return r.toUserName
+  if (r.type === 'HARVEST') return '农户自留'
+  if (r.type === 'OUTBOUND') {
+    const m = /发往[:：]\s*(.+)/.exec(r.remark || '')
+    return m ? m[1] : '下游渠道'
+  }
+  return '—'
+}
+
 /** 触发浏览器下载文件流（blob 响应透传自 axios 拦截器） */
 export function downloadBlob(res: { data: BlobPart }, filename: string): void {
   const url = window.URL.createObjectURL(new Blob([res.data]))

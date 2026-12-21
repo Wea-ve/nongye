@@ -4,11 +4,11 @@
 
     <el-row :gutter="16">
       <el-col :xs="24" :md="10">
-        <el-card shadow="never" style="margin-bottom: 16px">
+        <el-card shadow="never" class="scan-today-card" style="margin-bottom: 16px">
           <template #header>📱 今日扫码量</template>
-          <div style="text-align: center; padding: 16px 0">
-            <div style="font-size: 52px; font-weight: 800; color: #2e7d32">{{ d.todayCount }}</div>
-            <div style="color: #8a9a8e">较昨日 {{ trend > 0 ? '+' + trend : trend }} 次</div>
+          <div class="today-body">
+            <div class="today-num">{{ d.todayCount }}</div>
+            <div class="today-trend">较昨日 {{ trend > 0 ? '+' + trend : trend }} 次</div>
           </div>
         </el-card>
         <el-card shadow="never">
@@ -74,3 +74,26 @@ onMounted(async () => {
   d.value = await http.get<ScanStatsData>('/api/admin/scan-stats')
 })
 </script>
+
+<style scoped>
+/* 上排数字卡片与右侧图表卡片等高，内容垂直居中，避免下方留白 */
+.scan-today-card :deep(.el-card__body) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 300px;
+}
+.today-body {
+  text-align: center;
+}
+.today-num {
+  font-size: 52px;
+  font-weight: 800;
+  color: #2e7d32;
+  line-height: 1.2;
+}
+.today-trend {
+  margin-top: 8px;
+  color: #8a9a8e;
+}
+</style>

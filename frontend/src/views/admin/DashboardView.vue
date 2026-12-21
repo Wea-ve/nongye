@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <div class="page-head"><div class="page-title">数据大屏</div></div>
+    <div class="page-head"><div class="page-title">工作台</div></div>
 
     <div class="stat-grid">
       <StatCard :value="d.batchTotal" label="种植批次" icon="🌾" />
@@ -87,19 +87,37 @@ const complaintPie = computed<EChartsOption>(() => ({
   }]
 }))
 
-const mkLine = (rows: CountRow[] | undefined, name: string): EChartsOption => ({
-  tooltip: { trigger: 'axis' },
-  grid: { left: 40, right: 20, top: 30, bottom: 30 },
-  xAxis: { type: 'category', data: (rows || []).map(r => String(r.day).slice(5)) },
-  yAxis: { type: 'value', minInterval: 1 },
-  series: [{
-    name, type: 'line', smooth: true, symbolSize: 7,
-    areaStyle: { opacity: 0.12 },
-    lineStyle: { width: 3, color: '#2e7d32' },
-    itemStyle: { color: '#2e7d32' },
-    data: (rows || []).map(r => Number(r.cnt))
-  }]
-})
+const last7Days = (): string[] => {
+  const p = (n: number): string => String(n).padStart(2, '0')
+  const fmt = (d: Date): string => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+  const arr: string[] = []
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date()
+    d.setDate(d.getDate() - i)
+    arr.push(fmt(d))
+  }
+  return arr
+}
+
+const mkLine = (rows: CountRow[] | undefined, name: string): EChartsOption => {
+  const days = last7Days()
+  const map = new Map<string, number>()
+  ;(rows || []).forEach(r => map.set(String(r.day || '').slice(0, 10), Number(r.cnt) || 0))
+  const data = days.map(d => map.get(d) ?? 0)
+  return {
+    tooltip: { trigger: 'axis' },
+    grid: { left: 40, right: 20, top: 30, bottom: 30 },
+    xAxis: { type: 'category', data: days.map(d => d.slice(5)) },
+    yAxis: { type: 'value', minInterval: 1 },
+    series: [{
+      name, type: 'line', smooth: true, symbolSize: 7,
+      areaStyle: { opacity: 0.12 },
+      lineStyle: { width: 3, color: '#2e7d32' },
+      itemStyle: { color: '#2e7d32' },
+      data
+    }]
+  }
+}
 
 const traceLine = computed<EChartsOption>(() => mkLine(d.value.trace7days, '流转量'))
 const scanLine = computed<EChartsOption>(() => mkLine(d.value.scan7days, '扫码量'))

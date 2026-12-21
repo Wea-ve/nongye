@@ -166,7 +166,7 @@ const MENU: Record<Role, MenuItem[]> = {
     { path: '/dealer/trace', title: '溯源查询', icon: '🔍' }
   ],
   admin: [
-    { path: '/admin/dashboard', title: '数据大屏', icon: '📊' },
+    { path: '/admin/dashboard', title: '工作台', icon: '📊' },
     { path: '/admin/bigscreen', title: '可视化大屏', icon: '🖥️' },
     { path: '/admin/users', title: '用户管理', icon: '👥' },
     { path: '/admin/complaints', title: '投诉工单', icon: '📨' },

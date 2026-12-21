@@ -14,8 +14,12 @@
           </template>
         </el-table-column>
         <el-table-column prop="quantity" label="数量(斤)" width="100" />
-        <el-table-column prop="toUserName" label="接收方" width="120" />
-        <el-table-column prop="location" label="地点" min-width="140" show-overflow-tooltip />
+        <el-table-column label="接收方" width="150">
+          <template #default="{ row }">{{ receiverText(row) }}</template>
+        </el-table-column>
+        <el-table-column label="地点" min-width="140" show-overflow-tooltip>
+          <template #default="{ row }">{{ (row.location && row.location !== '????') ? row.location : '—' }}</template>
+        </el-table-column>
         <el-table-column label="时间" width="160">
           <template #default="{ row }">{{ fmtTime(row.operateTime) }}</template>
         </el-table-column>
@@ -29,7 +33,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import http from '../../api/http'
-import { fmtTime, traceTypeMap } from '../../utils'
+import { fmtTime, traceTypeMap, receiverText } from '../../utils'
 import type { TraceRecord } from '../../types'
 
 const records = ref<TraceRecord[]>([])

@@ -59,13 +59,13 @@ public interface CropBatchMapper {
             "WHERE b.trace_code = #{traceCode} AND b.deleted = 0")
     CropBatch selectByTraceCode(String traceCode);
 
-    @Insert("INSERT INTO crop_batch (batch_no, farmer_id, crop_name, variety, land_location, plant_date, expect_harvest_date, status) " +
-            "VALUES (#{batchNo}, #{farmerId}, #{cropName}, #{variety}, #{landLocation}, #{plantDate}, #{expectHarvestDate}, 'PLANTING')")
+    @Insert("INSERT INTO crop_batch (batch_no, farmer_id, crop_name, variety, land_location, plant_date, expect_harvest_date, status, trace_code, qr_code_path) " +
+            "VALUES (#{batchNo}, #{farmerId}, #{cropName}, #{variety}, #{landLocation}, #{plantDate}, #{expectHarvestDate}, 'PLANTING', #{traceCode}, #{qrCodePath})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(CropBatch batch);
 
     @Update("UPDATE crop_batch SET status='HARVESTED', actual_harvest_date=#{actualHarvestDate}, " +
-            "harvest_weight=#{harvestWeight}, trace_code=#{traceCode}, qr_code_path=#{qrCodePath} WHERE id=#{id}")
+            "harvest_weight=#{harvestWeight} WHERE id=#{id}")
     int harvest(CropBatch batch);
 
     @Update("UPDATE crop_batch SET status='SOLD' WHERE id=#{id}")

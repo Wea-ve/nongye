@@ -143,8 +143,25 @@ public class ApiFarmerController {
         return ApiResult.ok(batchMapper.searchByFarmer(user.getId(), keyword));
     }
 
+    /** 生成溯源码：TZ + 12 位随机大写 */
+    private String generateTraceCode() {
+        return "TZ" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
+    }
+
+    /** 按溯源码生成包装二维码，返回访问路径 */
+    private String generateQrCode(String traceCode) throws Exception {
+        File qrDir = new File(uploadPath, "qrcode").getAbsoluteFile();
+        qrDir.mkdirs();
+        String qrFileName = "qr_" + traceCode + ".png";
+        // 动态探测局域网 IP：换 WiFi / 热点后生成的二维码依然可扫
+        String qrBaseUrl = LanIpUtil.getLanUrl(serverPort, appBaseUrl);
+        QRCodeUtil.generateQRCode(qrBaseUrl + "/trace/" + traceCode,
+                new File(qrDir, qrFileName).getAbsolutePath(), 300, 300);
+        return "/uploads/qrcode/" + qrFileName;
+    }
+
     @PostMapping("/batches")
-    public ApiResult<CropBatch> addBatch(@RequestBody CropBatch batch, HttpSession session) {
+    public ApiResult<CropBatch> addBatch(@RequestBody CropBatch batch, HttpSession session) throws Exception {
         SysUser user = current(session);
         if (isBlank(batch.getCropName())) {
             throw ApiException.badRequest("作物名称不能为空");
@@ -156,8 +173,12 @@ public class ApiFarmerController {
         String batchNo = "BATCH" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
                 + UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
         batch.setBatchNo(batchNo);
+        // 建档即赋码：播种建档时生成溯源码与包装二维码，采收后绑定采收信息
+        String traceCode = generateTraceCode();
+        batch.setTraceCode(traceCode);
+        batch.setQrCodePath(generateQrCode(traceCode));
         batchMapper.insert(batch);
-        log.info("农户[{}]新增种植批次：{}", user.getUsername(), batchNo);
+        log.info("农户[{}]新增种植批次：{}，溯源码：{}", user.getUsername(), batchNo, traceCode);
         return ApiResult.ok(batchMapper.selectById(batch.getId()));
     }
 
@@ -222,22 +243,12 @@ public class ApiFarmerController {
             throw ApiException.badRequest("请填写采收日期和大于 0 的采收重量");
         }
 
-        String traceCode = "TZ" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
-        batch.setTraceCode(traceCode);
+        // 溯源码与二维码建档时已生成，采收只回填采收日期、重量
         batch.setActualHarvestDate(LocalDate.parse(harvestDate));
         batch.setHarvestWeight(weight);
 
-        File qrDir = new File(uploadPath, "qrcode").getAbsoluteFile();
-        qrDir.mkdirs();
-        String qrFileName = "qr_" + traceCode + ".png";
-        // 动态探测局域网 IP：换 WiFi / 热点后生成的二维码依然可扫
-        String qrBaseUrl = LanIpUtil.getLanUrl(serverPort, appBaseUrl);
-        QRCodeUtil.generateQRCode(qrBaseUrl + "/trace/" + traceCode,
-                new File(qrDir, qrFileName).getAbsolutePath(), 300, 300);
-        batch.setQrCodePath("/uploads/qrcode/" + qrFileName);
-
         batchMapper.harvest(batch);
-        log.info("批次[{}]采收完成，溯源码：{}", batch.getBatchNo(), traceCode);
+        log.info("批次[{}]采收完成，溯源码：{}", batch.getBatchNo(), batch.getTraceCode());
 
         TraceRecord record = new TraceRecord();
         record.setBatchId(id);

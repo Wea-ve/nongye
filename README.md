@@ -108,7 +108,7 @@ sql/
 | 代码规范 | ESLint 9（flat config，vue + typescript-eslint）+ Prettier，`npm run lint` 零 error |
 | 持续集成 | GitHub Actions：前端 `npm ci → lint → type-check → build`，后端 `mvn -B test` |
 | 前端性能 | Element Plus 组件与样式**按需引入**，ECharts 仅注册用到的 4 种图表 + 5 个组件（vendor-echarts 1.03MB → 0.54MB） |
-| AI 可度量 | 18 题回归集：工具命中 **83.3%**、RAG 相似度 0.58~0.85、引用合规 100%、零编造标准号（详见 `docs/ai-eval.md`） |
+| AI 可度量 | 18 题回归集：工具命中 **94.4%（17/18）**、RAG 相似度 0.58~0.85、引用合规 100%、零编造标准号（详见 `docs/ai-eval.md`） |
 | MCP 工具 | `mcp/veritrace-mcp-server.cjs` 零依赖实现，`initialize / tools/list / tools/call` 全通，可被任意 MCP Host 直接挂载 |
 | 多模态交互 | 文本 + 图像（视觉模型识别）+ 语音（Web Speech API），三种输入共用同一 Agent 链路 |
 
@@ -121,7 +121,7 @@ sql/
 - **防篡改演示**：管理端「溯源查询」→ 输入 `TZ26D105481` → 查看「流转记录防篡改校验」面板；改一条 `trace_record` 后再次校验即可看到断点定位
 - **AI 消费助手**：溯源页点击「问 AI 助手」，真实通义千问模型 + RAG 知识库检索，回答内可见工具调用与知识出处
 - 运行环境：阿里云 ECS（中国香港，免备案）/ Nginx 80 → Spring Boot 8081 / MySQL 8.0，systemd 托管
-- 线上数据（截至 2026-12-15）：44 个批次、36 个可查溯源码、124 条已上链流转记录、43 份检测报告、7 位农户、226 条农事日志、17 起来源可查的消费投诉（5 起待处理）、292 次扫码（演示期持续累积）
+- 演示数据口径（种子库 `sql/seed_demo.sql` 导入后）：44 个批次、36 个可查溯源码、124 条已上链流转记录、43 份检测报告、7 位农户、226 条农事日志、17 起来源可查的消费投诉（5 起待处理、5 起处理中、7 起已办结）；扫码日志随演示访问持续累积，线上累计次数见管理端扫码统计面板
 
 ## 快速启动
 
@@ -175,8 +175,8 @@ npm run build          # 输出到 src/main/resources/static/app/
 | 角色 | 地址 | 账号 |
 |---|---|---|
 | 管理员 | `/app/login` | admin / 123456 |
-| 农户 | `/app/login` | farmer / 123456 |
-| 经销商 | `/app/login` | dealer / 123456 |
+| 农户 | `/app/login` | farmer01 / 123456 |
+| 经销商 | `/app/login` | dealer01 / 123456 |
 | 消费者 | 扫码或 `/app/trace/TZ26D105618` | 无需登录 |
 
 推荐演示顺序：
@@ -237,7 +237,6 @@ printf '%s\n' \
 - 依赖清单：`docs/依赖清单.md`
 - 环境变量模板：`.env.example`
 - MCP 客户端配置示例：`mcp/claude_desktop_config.example.json`
-- 详细改造方案：[信任者消费助手改造方案.md](./信任者消费助手改造方案.md)
 - AI 可度量评测报告：`docs/ai-eval.md`（原始数据 `docs/ai-eval-run.json`，复现脚本 `scripts/ai_eval.cjs`）
 - 限流验证脚本：`scripts/check_rate_limit.cjs`
 - 演示数据：`sql/seed_demo.sql` 为线上库快照；`scripts/gen_seed_demo.cjs` 为早期生成器，保留仅作参考

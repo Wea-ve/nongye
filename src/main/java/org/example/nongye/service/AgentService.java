@@ -137,6 +137,12 @@ public class AgentService {
                         + executeTool("search_knowledge", kargs.toString(), batchId, consumerId, toolsUsed, sources, sink)
                         + "\n";
             }
+            // 推荐类问题：预取当季可预约批次（匿名消费者返回空列表，不影响其他工具）
+            if (needsRecommendation(question)) {
+                prefetch = prefetch + "【当季推荐】"
+                        + executeTool("recommend_in_season", "{}", batchId, consumerId, toolsUsed, sources, sink)
+                        + "\n";
+            }
             String systemPrompt = buildSystemPrompt(batchId, prefetch, consumerId);
 
             for (int round = 0; round < MAX_ROUNDS; round++) {
@@ -548,7 +554,8 @@ public class AgentService {
     private boolean needsBatchFacts(String question) {
         if (question == null || question.isEmpty()) return false;
         String[] keywords = {"打药", "农药", "农事", "施肥", "检测", "报告", "采收", "采摘",
-                "流转", "追溯", "来源", "产地", "这个批次", "这批", "我买", "照片", "图片", "安全吗"};
+                "流转", "追溯", "来源", "产地", "这个批次", "这批", "我买", "照片", "图片", "安全吗",
+                "出库", "入库", "流向", "发到", "渠道", "剩余", "还剩", "库存", "重量", "斤"};
         for (String k : keywords) {
             if (question.contains(k)) return true;
         }
@@ -557,10 +564,20 @@ public class AgentService {
 
     /** 判断问题是否涉及通用知识（标准/清洗/储存等），用于预取知识库 */
     private boolean needsKnowledge(String question) {
-        if (question == null || question.isEmpty()) return false;
         String[] keywords = {"限量", "标准", "安全间隔期", "清洗", "储存", "保鲜", "营养", "挑选",
                 "农残", "怎么洗", "保存", "存放", "打药", "农药", "安全",
                 "防治", "病害", "虫害", "种植", "施肥"};
+        for (String k : keywords) {
+            if (question.contains(k)) return true;
+        }
+        return false;
+    }
+
+    /** 判断是否为选购/推荐类问题，用于预取当季推荐工具 */
+    private boolean needsRecommendation(String question) {
+        if (question == null || question.isEmpty()) return false;
+        String[] keywords = {"推荐", "当季", "在售", "在卖", "买什么", "适合买", "有什么菜",
+                "什么菜", "蔬菜", "买点", "选购", "上市"};
         for (String k : keywords) {
             if (question.contains(k)) return true;
         }
@@ -726,11 +743,11 @@ public class AgentService {
         tools.add(tool("get_batch_info", "查询当前批次的种植信息：作物、品种、产地、播种/采收日期、采收重量、状态", emptyParams));
         tools.add(tool("get_farming_logs", "查询该批次全部农事记录：打药/施肥/灌溉/采收等，含日期、物料、用量。回答'打过几次药''施了什么肥'等问题前必须调用", emptyParams));
         tools.add(tool("get_detection_reports", "查询该批次的第三方农残检测报告：编号、机构、日期、结论。回答'检测合格吗''农残超标吗'等问题前必须调用", emptyParams));
-        tools.add(tool("get_trace_records", "查询该批次的流转链路：入库/出库/运输环节与地点。回答'从哪来的''经过哪些环节'等问题前必须调用", emptyParams));
+        tools.add(tool("get_trace_records", "查询该批次的流转链路：入库/出库/运输环节与地点。回答'从哪来的''经过哪些环节''出库发到哪里''流向哪里''还剩多少斤'等问题前必须调用", emptyParams));
         tools.add(tool("search_knowledge", "检索农事知识库（GB2763 农残限量、安全间隔期、储存保鲜、清洗技巧等通用知识）。涉及标准限值、保存方法等专业知识时调用", searchParams));
         tools.add(tool("get_my_basket", "返回我当前的常购清单和到期日（需登录）", emptyParams));
         tools.add(tool("get_my_history", "返回我最近的消费/提问/售后历史（需登录）", historyParams));
-        tools.add(tool("recommend_in_season", "返回我关注农场里当季可预约的批次（需登录）", emptyParams));
+        tools.add(tool("recommend_in_season", "返回我关注农场里当季可预约的批次（需登录）。回答'现在适合买什么''当季推荐什么菜''有什么在售/在卖'等推荐类问题前必须调用", emptyParams));
         return tools;
     }
 
@@ -811,7 +828,8 @@ public class AgentService {
                     + "引用知识条目时必须使用预取结果中的标题、来源与版本原文。\n");
         }
         sb.append("行为规范：\n")
-          .append("1. 涉及该批次的具体数据（打药、施肥、检测、流转）必须先调用对应工具查询，禁止凭空编造；\n")
+          .append("1. 涉及该批次的具体数据（打药、施肥、检测、流转、出库流向、剩余数量）必须先调用对应工具查询，禁止凭空编造；回答出库/发到哪里/流向哪里/还剩多少前必须调用 get_trace_records；\n")
+          .append("1a. 推荐类问题（现在适合买什么、当季推荐什么菜、有什么在售）必须先调用 recommend_in_season，不得仅凭知识库或常识作答；\n")
           .append("2. 涉及农残限量标准、安全间隔期、储存方法、清洗技巧等通用知识时，必须先调用 search_knowledge 检索知识库，再结合检索结果回答；\n")
           .append("3. 只依据工具返回的事实作答。工具没有返回的信息，直接说明“平台暂未登记”，不得推测或补全；\n")
           .append("4. 若农事记录中没有打药记录，只能表述为“已登记记录中未见打药”，严禁推断为“生态种植”“无农药”或“绿色有机”；\n")

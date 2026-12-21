@@ -225,9 +225,9 @@ v-for="r in d.records" :key="r.id"
                 <el-tag size="small" effect="dark" :color="traceTypeMap[r.type]?.color" style="border: none">
                   {{ traceTypeMap[r.type]?.text || r.type }}
                 </el-tag>
-                <b>{{ r.fromUserName || '?' }} → {{ r.toUserName || '市场/消费者' }}</b>
+                <b>{{ r.fromUserName || '?' }} → {{ receiverText(r) }}</b>
                 <span v-if="r.quantity" class="flow-meta">数量 {{ r.quantity }} 斤</span>
-                <span v-if="r.location" class="flow-meta">📍 {{ r.location }}</span>
+                <span v-if="r.location && r.location !== '????'" class="flow-meta">📍 {{ r.location }}</span>
                 <span class="flow-time">{{ fmtTime(r.operateTime) }}</span>
                 <span v-if="chainNode(r)" class="flow-meta chain-digest" :class="chainNode(r)!.ok ? 'ok' : 'bad'">
                   ⛓ {{ chainNode(r)!.ok ? '已上链' : '校验失败' }} {{ chainNode(r)!.digest }}
@@ -348,7 +348,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import http, { type ApiError } from '../../api/http'
 import AiChat from '../../components/AiChat.vue'
-import { complaintTypeMap, fmtDate, fmtTime, logTypeMap, traceTypeMap } from '../../utils'
+import { complaintTypeMap, fmtDate, fmtTime, logTypeMap, traceTypeMap, receiverText } from '../../utils'
 import type { ComplaintSubmitResult, HealthReportData, TraceChainNode, TraceDetailData, TraceRecord } from '../../types'
 
 const route = useRoute()
