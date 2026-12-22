@@ -36,10 +36,10 @@ v-model="keyword" placeholder="搜索投诉人 / 手机号 / 作物" clearable s
             <div v-if="row.status === 'CLOSED'" style="color:#52c41a">已办结</div>
             <div v-else-if="row.firstReplyTime" style="color:#52c41a">已回复</div>
             <div v-else-if="row.overdue === 1" style="color:#f56c6c;font-weight:600">
-              ⚠️ 超时 {{ Math.floor(Math.abs(slaRemaining(row))/3600) }}h
+              <AppIcon name="warning" :size="13" /> 超时 {{ Math.floor(Math.abs(slaRemaining(row))/3600) }}h
               <el-tag type="danger" size="small" effect="dark">已升级</el-tag>
             </div>
-            <div v-else :style="{ color: slaRemaining(row) < 3600 ? '#faad14' : '#1677ff' }">
+            <div v-else :style="{ color: slaRemaining(row) < 3600 ? '#faad14' : '#d99a2b' }">
               {{ slaRemainingLabel(row) }}
             </div>
           </template>
@@ -56,12 +56,12 @@ v-model="keyword" placeholder="搜索投诉人 / 手机号 / 作物" clearable s
     </el-card>
 
     <!-- 处理工单：按状态机区分表单 -->
-    <el-dialog v-model="replyVisible" width="560px" :title="`处理工单 #${row?.id}`">
+    <el-dialog v-model="replyVisible" width="90%" :style="{ maxWidth: '560px' }" :title="`处理工单 #${row?.id}`">
       <template v-if="row">
         <!-- 已关闭：办结横幅 + 全程信息展示 -->
         <el-alert
 v-if="row.status === 'CLOSED'" type="success" :closable="false" show-icon
-                  title="✅ 该工单已办结" style="margin-bottom: 14px" />
+                  title="该工单已办结" style="margin-bottom: 14px" />
 
         <el-descriptions :column="2" border size="small" style="margin-bottom: 14px">
           <el-descriptions-item label="投诉人">{{ row.complainant }}</el-descriptions-item>
@@ -74,14 +74,14 @@ v-if="row.status === 'CLOSED'" type="success" :closable="false" show-icon
         <!-- 管理员回复 -->
         <template v-if="row.reply">
           <div class="reply-block">
-            <div class="reply-label">👨‍💼 管理员回复（{{ fmtTime(row.replyTime) }}）</div>
+            <div class="reply-label"><AppIcon name="users" :size="13" /> 管理员回复（{{ fmtTime(row.replyTime) }}）</div>
             <div class="reply-content">{{ row.reply }}</div>
           </div>
         </template>
 
         <!-- 消费者确认（若有） -->
         <div v-if="row.consumerReply" class="reply-block consumer">
-          <div class="reply-label">🙋 消费者确认反馈（{{ fmtTime(row.consumerReplyTime) }}）</div>
+          <div class="reply-label"><AppIcon name="cherry" :size="13" /> 消费者确认反馈（{{ fmtTime(row.consumerReplyTime) }}）</div>
           <div class="reply-content">{{ row.consumerReply }}</div>
         </div>
 
@@ -127,6 +127,7 @@ v-else type="info" :closable="false"
 import { onMounted, onUnmounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '../../api/http'
+import AppIcon from '../../components/AppIcon.vue'
 import { downloadBlob, complaintStatusMap, complaintTypeMap, fmtTime } from '../../utils'
 import type { Complaint } from '../../types'
 
@@ -199,9 +200,9 @@ function complaintRowClass({ row }: { row: Complaint }): string {
 <style scoped>
 .reply-block {
   border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
-  background: #f2f8f2; border: 1px solid #dcecdc;
+  background: #f3ecd9; border: 1px solid #e9e4d2;
 }
-.reply-block.consumer { background: #eef5fd; border-color: #d3e5f7; }
+.reply-block.consumer { background: #fbf8ee; border-color: #e6d8b4; }
 .reply-label { font-size: 12.5px; color: #7d8f81; margin-bottom: 6px; }
 .reply-content { font-size: 14px; color: #333; line-height: 1.6; white-space: pre-wrap; }
 :deep(.el-table .row-overdue) { background: #fef0f0 !important; }

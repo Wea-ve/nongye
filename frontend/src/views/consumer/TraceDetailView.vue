@@ -4,8 +4,8 @@
     <header class="t-nav">
       <div class="t-brand"><img class="brand-ico" src="../../assets/logo-icon.svg" alt="安溯·知源" />安溯·知源</div>
       <div class="t-links">
-        <router-link to="/consumer/home">🏠 我的信任清单</router-link>
-        <router-link to="/assistant">🛡️ 消费助手</router-link>
+        <router-link to="/consumer/home">我的信任清单</router-link>
+        <router-link to="/assistant">消费助手</router-link>
         <router-link to="/complaint/new">我要投诉</router-link>
         <router-link to="/complaint/query">投诉查询</router-link>
         <router-link to="/login">管理入口</router-link>
@@ -32,7 +32,7 @@ v-if="justComplained" type="success" :closable="false" show-icon class="t-card"
         <div class="trace-hero">
           <div class="hero-row">
             <div class="hero-left">
-              <div class="hero-crop">🥬 {{ d.batch.cropName }}</div>
+              <div class="hero-crop"><AppIcon name="crop" :size="18" /> {{ d.batch.cropName }}</div>
               <div class="hero-sub">
                 <el-tag effect="dark" type="info" size="small" style="background: rgba(255,255,255,.2); border: none">
                   {{ d.batch.variety || '普通品种' }}
@@ -50,7 +50,7 @@ v-if="justComplained" type="success" :closable="false" show-icon class="t-card"
             <span class="hv-text">{{ d.decision.advice }}</span>
           </div>
           <div class="hero-meta" v-if="(d.nodeCount || 0) > 0">
-            ✓ {{ d.nodeCount }} 个可信流转节点已上链校验
+            <AppIcon name="check" :size="13" /> {{ d.nodeCount }} 个可信流转节点已上链校验
           </div>
         </div>
 
@@ -64,7 +64,7 @@ v-if="justComplained" type="success" :closable="false" show-icon class="t-card"
                 <el-tag size="small" effect="plain" type="success">实名农户</el-tag>
               </div>
               <div class="rel-meta">
-                📍 {{ d.farmer.location || '产地未登记' }} · 联系电话 {{ d.farmer.phoneMasked || '未公开' }}
+                <AppIcon name="location" :size="13" /> {{ d.farmer.location || '产地未登记' }} · 联系电话 {{ d.farmer.phoneMasked || '未公开' }}
               </div>
             </div>
           </div>
@@ -90,33 +90,33 @@ effect="dark" size="large"
           </div>
           <div class="dc-grid">
             <div class="dc-col">
-              <div class="dc-title">✅ 可以放心的理由</div>
+              <div class="dc-title"><AppIcon name="check" :size="14" /> 可以放心的理由</div>
               <div v-for="(r, i) in d.decision.reasons" :key="'r' + i" class="dc-line">{{ r }}</div>
               <div v-if="!d.decision.reasons.length" class="dc-line muted">暂无可核验的正面依据</div>
             </div>
             <div class="dc-col">
-              <div class="dc-title">⚠️ 需要留意</div>
+              <div class="dc-title"><AppIcon name="warning" :size="14" /> 需要留意</div>
               <div v-for="(c, i) in d.decision.cautions" :key="'c' + i" class="dc-line warn">{{ c }}</div>
               <div v-if="!d.decision.cautions.length" class="dc-line muted">无明显风险项</div>
             </div>
             <div class="dc-col">
-              <div class="dc-title">🧊 买回家怎么存</div>
+              <div class="dc-title"><AppIcon name="picture" :size="14" /> 买回家怎么存</div>
               <div class="dc-line">{{ d.decision.shelfTip }}</div>
             </div>
           </div>
           <div class="dc-actions">
-            <el-button type="success" round @click="addToBasket">🛒 加入常购</el-button>
+            <el-button type="success" round @click="addToBasket"><AppIcon name="cart" :size="14" /> 加入常购</el-button>
             <el-button round @click="followBatch">
-              {{ d.following?.batchFollowed ? '已关注本批' : '🔔 关注本批上市' }}
+              <AppIcon name="bell" :size="14" /> {{ d.following?.batchFollowed ? '已关注本批' : '关注本批上市' }}
             </el-button>
-            <el-button type="warning" round plain @click="complaintVisible = true">📢 发起售后</el-button>
-            <el-button round plain @click="openAssistant">🛡️ 问 AI 助手</el-button>
+            <el-button type="warning" round plain @click="complaintVisible = true"><AppIcon name="message" :size="14" /> 发起售后</el-button>
+            <el-button round plain @click="openAssistant"><AppIcon name="chat" :size="14" /> 问 AI 助手</el-button>
           </div>
         </el-card>
 
         <!-- 承诺兑现 -->
         <el-card shadow="never" class="t-card promise-card">
-          <template #header>🤝 农户承诺兑现</template>
+          <template #header><AppIcon name="medal" :size="15" /> 农户承诺兑现</template>
           <template v-if="d.promise && d.promise.judgments?.length">
             <div class="pm-list">
               <div v-for="j in d.promise.judgments" :key="j.promise.id" class="pm-item">
@@ -145,11 +145,11 @@ size="small" effect="dark"
             </div>
             <div class="pm-note">该承诺由农户文字公示，未拆分为可自动核验的指标。</div>
           </div>
-          <el-empty v-else description="该农户还没设置公开承诺" :image-size="70" />
+          <EmptyState description="该农户还没设置公开承诺" />
         </el-card>
 
         <el-card shadow="never" class="t-card trust-card" v-if="d.trust">
-          <template #header>🛡️ AI 可信指数</template>
+          <template #header><AppIcon name="star" :size="15" /> AI 可信指数</template>
           <div class="trust-wrap">
             <div class="gauge-box">
               <svg viewBox="0 0 120 120" width="132" height="132">
@@ -193,7 +193,7 @@ class="t-bar-in" :class="'bar-' + it.level"
 
         <!-- 批次信息 -->
         <el-card shadow="never" class="t-card archive-card">
-          <template #header>📋 批次档案</template>
+          <template #header><AppIcon name="doc" :size="15" /> 批次档案</template>
           <el-descriptions :column="3" border>
             <el-descriptions-item label="批次号">{{ d.batch.batchNo }}</el-descriptions-item>
             <el-descriptions-item label="产地">{{ d.batch.landLocation || '未记录' }}</el-descriptions-item>
@@ -206,39 +206,47 @@ class="t-bar-in" :class="'bar-' + it.level"
           </el-descriptions>
         </el-card>
 
-        <!-- 流转链路 -->
+        <!-- 流转链路：生长时间轴 -->
         <el-card shadow="never" class="t-card flow-card" v-if="d.records?.length">
           <template #header>
-            <span>🔄 全链路流转（{{ d.records.length }} 个节点）</span>
+            <span><AppIcon name="sprout" :size="14" /> 全链路流转（{{ d.records.length }} 个节点）</span>
             <el-tag
 v-if="d.chain" size="small" effect="dark" :type="d.chain.ok ? 'success' : 'danger'"
                     class="chain-badge" :title="chainTip">
               ⛓ {{ d.chain.ok ? '链式校验通过' : '链式校验异常' }}
             </el-tag>
           </template>
-          <el-timeline>
-            <el-timeline-item
-v-for="r in d.records" :key="r.id"
-                              :color="chainNode(r) ? (chainNode(r)!.ok ? '#2e9e5b' : '#e04f4f') : traceTypeMap[r.type]?.color"
-                              :hollow="false">
-              <div class="flow-item">
-                <el-tag size="small" effect="dark" :color="traceTypeMap[r.type]?.color" style="border: none">
-                  {{ traceTypeMap[r.type]?.text || r.type }}
-                </el-tag>
-                <b>{{ r.fromUserName || '?' }} → {{ receiverText(r) }}</b>
-                <span v-if="r.quantity" class="flow-meta">数量 {{ r.quantity }} 斤</span>
-                <span v-if="r.location && r.location !== '????'" class="flow-meta">📍 {{ r.location }}</span>
-                <span class="flow-time">{{ fmtTime(r.operateTime) }}</span>
-                <span v-if="chainNode(r)" class="flow-meta chain-digest" :class="chainNode(r)!.ok ? 'ok' : 'bad'">
-                  ⛓ {{ chainNode(r)!.ok ? '已上链' : '校验失败' }} {{ chainNode(r)!.digest }}
-                </span>
+          <div class="growth-axis">
+            <div v-for="(r, idx) in d.records" :key="r.id" class="axis-node" :class="nodeStatus(r)">
+              <!-- 环节节点 -->
+              <div class="axis-dot" :style="{ background: nodeColor(r) }">
+                <span v-if="chainNode(r)?.ok" class="axis-seal" title="已上链核验">✓</span>
+              </div>
+              <!-- 藤蔓连线（最后一条不画） -->
+              <div v-if="idx < d.records!.length - 1" class="axis-line"></div>
+
+              <div class="axis-card">
+                <div class="axis-head">
+                  <el-tag size="small" effect="dark" :color="traceTypeMap[r.type]?.color" style="border: none">
+                    {{ traceTypeMap[r.type]?.text || r.type }}
+                  </el-tag>
+                  <b class="axis-party">{{ r.fromUserName || '本批次' }} → {{ receiverText(r) }}</b>
+                  <span class="flow-time">{{ fmtTime(r.operateTime) }}</span>
+                </div>
+                <div class="axis-metas">
+                  <span v-if="r.quantity" class="flow-meta">数量 {{ r.quantity }} 斤</span>
+                  <span v-if="locText(r)" class="flow-meta"><AppIcon name="location" :size="12" /> {{ locText(r) }}</span>
+                  <span v-if="chainNode(r)" class="flow-meta chain-digest" :class="chainNode(r)!.ok ? 'ok' : 'bad'">
+                    ⛓ {{ chainNode(r)!.ok ? '已上链' : '校验失败' }} {{ chainNode(r)!.digest }}
+                  </span>
+                </div>
                 <div v-if="r.remark" class="flow-remark">{{ r.remark }}</div>
                 <div v-if="chainNode(r) && !chainNode(r)!.ok" class="flow-remark bad">
                   ⚠ {{ chainNode(r)!.reason }}
                 </div>
               </div>
-            </el-timeline-item>
-          </el-timeline>
+            </div>
+          </div>
           <div v-if="d.chain" class="chain-note">
             校验方式：每条流转记录入链时计算 SHA-256（业务字段 + 上一条哈希），任一条被改动都会使后续整链校验失败。
             已上链 {{ d.chain.hashed }} / {{ d.chain.total }} 条<template v-if="d.chain.legacy">，{{ d.chain.legacy }} 条为历史记录（未上链）</template>。
@@ -247,7 +255,7 @@ v-for="r in d.records" :key="r.id"
 
         <!-- 农事记录 -->
         <el-card shadow="never" class="t-card log-card">
-          <template #header>📓 农事记录（{{ d.logs?.length || 0 }} 条）</template>
+          <template #header><AppIcon name="notebook" :size="15" /> 农事记录（{{ d.logs?.length || 0 }} 条）</template>
           <el-timeline v-if="d.logs?.length">
             <el-timeline-item
 v-for="l in d.logs" :key="l.id" :timestamp="fmtDate(l.logDate)"
@@ -259,12 +267,12 @@ v-for="l in d.logs" :key="l.id" :timestamp="fmtDate(l.logDate)"
               </div>
             </el-timeline-item>
           </el-timeline>
-          <el-empty v-else description="暂无农事记录" :image-size="70" />
+          <EmptyState description="暂无农事记录" />
         </el-card>
 
         <!-- 检测报告 -->
         <el-card shadow="never" class="t-card report-card">
-          <template #header>🧪 第三方检测报告</template>
+          <template #header><AppIcon name="check" :size="15" /> 第三方检测报告</template>
           <template v-if="d.reports?.length">
             <div v-for="r in d.reports" :key="r.id" class="report-row">
               <div>
@@ -279,24 +287,24 @@ v-for="l in d.logs" :key="l.id" :timestamp="fmtDate(l.logDate)"
               </div>
             </div>
           </template>
-          <el-empty v-else description="该批次暂无检测报告" :image-size="70" />
+          <EmptyState description="该批次暂无检测报告" />
         </el-card>
 
         <!-- AI 体检报告 -->
         <el-card shadow="never" class="t-card health-card">
-          <template #header>🩺 AI 批次体检报告</template>
+          <template #header><AppIcon name="chat" :size="15" /> AI 批次体检报告</template>
           <div
 v-if="healthLoading" v-loading="true" element-loading-text="正在汇总检测报告与农事记录，生成体检报告…"
                element-loading-background="rgba(255,255,255,.85)">
             <div style="min-height: 96px"></div>
           </div>
           <template v-else-if="healthReport">
-            <div class="hr-meta">🤖 AI 生成 · 事实基础为本批次登记数据 · {{ healthTime }}</div>
+            <div class="hr-meta"><AppIcon name="chat" :size="12" /> AI 生成 · 事实基础为本批次登记数据 · {{ healthTime }}</div>
             <div class="hr-body">{{ healthReport }}</div>
           </template>
           <div v-else class="hr-empty">
             <div class="hr-desc">AI 将综合可信指数评分、检测报告、农事与流转数据，为该批次生成一份可核验的健康体检报告。</div>
-            <el-button type="primary" round @click="genHealthReport">🤖 生成 AI 体检报告</el-button>
+            <el-button type="primary" round @click="genHealthReport"><AppIcon name="chat" :size="14" /> 生成 AI 体检报告</el-button>
           </div>
         </el-card>
 
@@ -304,7 +312,7 @@ v-if="healthLoading" v-loading="true" element-loading-text="正在汇总检测�
         <el-card shadow="never" class="t-card complaint-card" style="text-align: center">
           <div style="color: #8a9a8e; margin-bottom: 12px">对这批农产品有疑问或问题？</div>
           <el-button type="warning" size="large" round @click="complaintVisible = true">
-            📢 对本批次发起投诉
+            <AppIcon name="message" :size="14" /> 对本批次发起投诉
           </el-button>
         </el-card>
 
@@ -313,7 +321,7 @@ v-if="healthLoading" v-loading="true" element-loading-text="正在汇总检测�
     </div>
 
     <!-- 投诉弹窗 -->
-    <el-dialog v-model="complaintVisible" title="投诉反馈" width="480px">
+    <el-dialog v-model="complaintVisible" title="投诉反馈" width="90%" :style="{ maxWidth: '480px' }">
       <el-alert
 type="info" :closable="false" style="margin-bottom: 14px"
                 :title="`投诉对象：${d.batch?.cropName}（${d.batch?.batchNo}）`" />
@@ -348,6 +356,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import http, { type ApiError } from '../../api/http'
 import AiChat from '../../components/AiChat.vue'
+import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 import { complaintTypeMap, fmtDate, fmtTime, logTypeMap, traceTypeMap, receiverText } from '../../utils'
 import type { ComplaintSubmitResult, HealthReportData, TraceChainNode, TraceDetailData, TraceRecord } from '../../types'
 
@@ -378,6 +388,27 @@ const chainMap = computed<Record<number, TraceChainNode>>(() => {
   return m
 })
 const chainNode = (r: TraceRecord): TraceChainNode | undefined => chainMap.value[r.id]
+
+/** 环节主色：沿用类型映射，缺省给品牌绿 */
+function nodeColor(r: TraceRecord): string {
+  return chainNode(r)?.ok ? '#2e9e5b'
+    : chainNode(r) ? '#e04f4f'
+    : traceTypeMap[r.type]?.color || '#2e7d32'
+}
+
+/** 节点状态：核验通过 / 校验失败 / 普通流转 */
+function nodeStatus(r: TraceRecord): 'ok' | 'bad' | 'plain' {
+  if (chainNode(r)?.ok) return 'ok'
+  if (chainNode(r)) return 'bad'
+  return 'plain'
+}
+
+/** 地点空值/问号做业务化兜底 */
+function locText(r: TraceRecord): string {
+  const loc = (r.location || '').trim()
+  if (!loc || loc === '????' || loc === '?') return ''
+  return loc
+}
 const chainTip = computed<string>(() => {
   const c = d.value.chain
   if (!c) return ''
@@ -509,7 +540,7 @@ async function genHealthReport(): Promise<void> {
 </script>
 
 <style scoped>
-.trace-page { min-height: 100vh; background: #f4f7f4; }
+.trace-page { min-height: 100vh; background: var(--brand-bg); }
 .t-nav {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 20px; background: #fff;
@@ -550,10 +581,45 @@ async function genHealthReport(): Promise<void> {
 .chain-digest { font-family: Consolas, monospace; font-size: 12px; }
 .chain-digest.ok { color: #2e9e5b; }
 .chain-digest.bad, .flow-remark.bad { color: #e04f4f; }
-.chain-note { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e4efe5; color: #8a9a8f; font-size: 12.5px; line-height: 1.7; }
+.chain-note { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e9e4d2; color: #8a9a8f; font-size: 12.5px; line-height: 1.7; }
+
+/* ===== 生长时间轴 ===== */
+.growth-axis { display: flex; flex-direction: column; padding: 6px 2px 2px; }
+.axis-node { position: relative; display: flex; gap: 16px; padding-bottom: 20px; }
+.axis-node:last-child { padding-bottom: 0; }
+.axis-dot {
+  position: relative; z-index: 1; flex: none;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 14px; font-weight: 700;
+  box-shadow: 0 0 0 4px var(--card-bg), 0 2px 8px rgba(31, 66, 39, .18);
+}
+.axis-node.bad .axis-dot { box-shadow: 0 0 0 4px var(--card-bg), 0 2px 8px rgba(224, 79, 79, .25); }
+/* 藤蔓连线 */
+.axis-line {
+  position: absolute; left: 13px; top: 28px; bottom: -2px; width: 2px;
+  background: repeating-linear-gradient(180deg, #c8d8c2 0 5px, transparent 5px 10px);
+  border-radius: 2px;
+}
+/* 金色核验印章 */
+.axis-seal {
+  position: absolute; right: -4px; top: -4px;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: #d99a2b; color: #fff; font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(217, 154, 43, .5);
+}
+.axis-card {
+  flex: 1; min-width: 0; background: var(--card-bg);
+  border: 1px solid var(--card-line); border-radius: 12px;
+  padding: 12px 14px; box-shadow: 0 1px 6px rgba(60, 45, 20, .07);
+}
+.axis-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.axis-party { font-size: 14px; color: #26332a; }
+.axis-metas { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 .report-row {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 12px 4px; border-bottom: 1px dashed #e4efe5;
+  padding: 12px 4px; border-bottom: 1px dashed #e9e4d2;
 }
 .report-no { font-weight: 600; color: #23422a; }
 .report-meta { font-size: 12.5px; color: #8a9a8e; margin-top: 2px; }
@@ -572,7 +638,7 @@ async function genHealthReport(): Promise<void> {
 .trust-main { flex: 1; min-width: 260px; }
 .trust-verdict { display: flex; align-items: center; gap: 8px; color: #3c5642; font-size: 14px; margin-bottom: 10px; }
 .trust-items { display: flex; flex-direction: column; }
-.t-item { border-bottom: 1px dashed #e4efe5; }
+.t-item { border-bottom: 1px dashed #e9e4d2; }
 .t-item:last-child { border-bottom: none; }
 .t-item-head { display: flex; align-items: center; gap: 10px; padding: 9px 2px; cursor: pointer; user-select: none; }
 .t-item-head:hover .t-label { color: #2e7d32; }
@@ -600,7 +666,7 @@ async function genHealthReport(): Promise<void> {
 .hr-meta { font-size: 12px; color: #9aab9d; margin-bottom: 10px; }
 .hr-body {
   white-space: pre-wrap; line-height: 1.9; color: #33493a; font-size: 14px;
-  background: #f7faf7; border: 1px solid #e4efe5; border-radius: 10px; padding: 14px 16px;
+  background: #fbf8ee; border: 1px solid #e9e4d2; border-radius: 10px; padding: 14px 16px;
 }
 /* 信任关系条 */
 .trust-rel {

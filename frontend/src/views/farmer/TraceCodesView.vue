@@ -13,7 +13,7 @@ type="info" :closable="false" style="margin-bottom: 14px"
       <el-col v-for="b in withTrace" :key="b.id" :xs="24" :sm="12" :md="8" style="margin-bottom: 16px">
         <el-card shadow="never">
           <div class="qr-card">
-            <div class="qr-crop">🥬 {{ b.cropName }}<span class="qr-variety">{{ b.variety }}</span></div>
+            <div class="qr-crop"><AppIcon name="crop" :size="16" /> {{ b.cropName }}<span class="qr-variety">{{ b.variety }}</span></div>
             <img v-if="b.traceCode" :src="`/qrcode?code=${b.traceCode}`" class="qr-img" alt="二维码" />
             <div class="qr-code">{{ b.traceCode }}</div>
             <div class="qr-actions">
@@ -32,6 +32,7 @@ type="info" :closable="false" style="margin-bottom: 14px"
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '../../api/http'
+import AppIcon from '../../components/AppIcon.vue'
 import type { CropBatch, TraceCodesData } from '../../types'
 
 const baseUrl = ref<string>('')

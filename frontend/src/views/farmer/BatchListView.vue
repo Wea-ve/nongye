@@ -49,7 +49,7 @@ v-model="keyword" placeholder="搜索批次号 / 作物名" clearable style="wid
     </el-card>
 
     <!-- 新增批次 -->
-    <el-dialog v-model="addVisible" title="新增种植批次" width="460px">
+    <el-dialog v-model="addVisible" title="新增种植批次" width="90%" :style="{ maxWidth: '460px' }">
       <el-form label-width="90px">
         <el-form-item label="作物名称" required><el-input v-model="addForm.cropName" placeholder="如：西红柿" /></el-form-item>
         <el-form-item label="品种"><el-input v-model="addForm.variety" placeholder="如：粉果大番茄" /></el-form-item>
@@ -68,7 +68,7 @@ v-model="keyword" placeholder="搜索批次号 / 作物名" clearable style="wid
     </el-dialog>
 
     <!-- 采收登记 -->
-    <el-dialog v-model="harvestVisible" title="采收登记" width="440px">
+    <el-dialog v-model="harvestVisible" title="采收登记" width="90%" :style="{ maxWidth: '440px' }">
       <el-alert
 type="info" :closable="false" style="margin-bottom: 14px"
                 :title="`批次：${harvestBatch?.batchNo} · ${harvestBatch?.cropName}`" />
@@ -89,7 +89,7 @@ type="info" :closable="false" style="margin-bottom: 14px"
     </el-dialog>
 
     <!-- 溯源码 -->
-    <el-dialog v-model="qrVisible" title="批次溯源码" width="340px" align-center>
+    <el-dialog v-model="qrVisible" title="批次溯源码" width="90%" :style="{ maxWidth: '340px' }" align-center>
       <div style="text-align: center">
         <img
 v-if="qrBatch?.traceCode" :src="`/qrcode?code=${qrBatch.traceCode}`"

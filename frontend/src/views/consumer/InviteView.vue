@@ -23,7 +23,7 @@
         <!-- Hero 卡片 -->
         <div class="invite-hero">
           <div class="invite-hero-left">
-            <span class="invite-shield">🛡️</span>
+            <span class="invite-shield"><AppIcon name="medal" :size="26" /></span>
             <div>
               <div class="invite-hero-title">{{ data.inviter.name }} 邀请你成为信任者</div>
               <div class="invite-hero-sub">来自 {{ data.inviter.role === 'FARMER' ? '农户' : '管理员' }} · 邀请码 {{ code }}</div>
@@ -33,7 +33,7 @@
 
         <!-- 1. 这是谁？ -->
         <el-card shadow="never" class="t-card">
-          <template #header>👤 这是谁？</template>
+          <template #header><AppIcon name="user" :size="15" /> 这是谁？</template>
           <div class="invite-profile">
             <div class="invite-profile-row">
               <span class="invite-label">姓名</span><span>{{ data.inviter.name }}</span>
@@ -57,7 +57,7 @@ size="small" effect="plain"
 
         <!-- 2. 种得怎么样？ -->
         <el-card shadow="never" class="t-card">
-          <template #header>🌱 种得怎么样？</template>
+          <template #header><AppIcon name="sprout" :size="15" /> 种得怎么样？</template>
           <div class="trust-score-wrap">
             <div class="trust-score-big">{{ (data.trustStats.avgTrustScore ?? 0).toFixed(1) }}</div>
             <div class="trust-score-unit">平均可信指数 / 100</div>
@@ -86,19 +86,19 @@ size="small" effect="plain"
 
         <!-- 3. 敢承诺什么？ -->
         <el-card shadow="never" class="t-card">
-          <template #header>📜 敢承诺什么？</template>
+          <template #header><AppIcon name="medal" :size="15" /> 敢承诺什么？</template>
           <div v-if="promises.length" class="promise-list">
             <div v-for="(p, i) in promises" :key="i" class="promise-item">
               <el-tag size="small" effect="dark" type="success">✓</el-tag>
               <span class="promise-text">{{ p.content }}</span>
             </div>
           </div>
-          <el-empty v-else description="该农户还没设置承诺" :image-size="60" />
+          <EmptyState description="该农户还没设置承诺" />
         </el-card>
 
         <!-- 4. 已有多少人跟着买？ -->
         <el-card shadow="never" class="t-card">
-          <template #header>👥 已有多少人跟着买？</template>
+          <template #header><AppIcon name="users" :size="15" /> 已有多少人跟着买？</template>
           <div class="follow-count-wrap">
             <span class="follow-num">{{ data.inviter.followerCount ?? 0 }}</span>
             <span class="follow-label">位信任者已加入</span>
@@ -107,7 +107,7 @@ size="small" effect="plain"
 
         <!-- 底部注册表单 -->
         <el-card shadow="never" class="t-card invite-register-card">
-          <template #header>✨ 成为信任者，4 步完成</template>
+          <template #header><AppIcon name="star" :size="15" /> 成为信任者，4 步完成</template>
           <el-form label-width="80px">
             <el-form-item label="手机号" required>
               <el-input v-model="form.phone" placeholder="请输入手机号" clearable maxlength="11" />
@@ -122,7 +122,7 @@ size="small" effect="plain"
               <el-button
 type="primary" size="large" style="width: 100%"
                          :loading="submitting" @click="submit">
-                🤝 成为信任者
+                <AppIcon name="medal" :size="14" /> 成为信任者
               </el-button>
             </el-form-item>
           </el-form>
@@ -140,6 +140,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import http, { type ApiError } from '../../api/http'
 import { consumerRegister } from '../../store/auth'
+import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -218,7 +220,7 @@ onMounted(load)
 
 <style scoped>
 /* 复用 consumer 公共样式 */
-.trace-page { min-height: 100vh; background: #f4f7f4; }
+.trace-page { min-height: 100vh; background: var(--brand-bg); }
 .t-nav {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 20px; background: #fff;
@@ -295,8 +297,8 @@ onMounted(load)
 
 /* 注册卡 */
 .invite-register-card .el-card__header {
-  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
-  color: #1b5e20; font-weight: 600;
+  background: linear-gradient(135deg, #f3ecd9, #e6d8b4);
+  color: #14351f; font-weight: 600;
 }
 
 @media (max-width: 768px) {

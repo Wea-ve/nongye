@@ -5,7 +5,7 @@
     <el-card shadow="never">
       <div class="toolbar">
         <el-input v-model="traceCode" placeholder="输入溯源码" clearable style="width: 280px" @keyup.enter="query">
-          <template #prefix>🔍</template>
+          <template #prefix><AppIcon name="search" :size="15" /></template>
         </el-input>
         <el-button type="primary" @click="query">查询</el-button>
         <el-button v-if="d.batch" @click="openPublic">打开消费者页面</el-button>
@@ -26,7 +26,7 @@
         <el-row :gutter="16">
           <el-col :xs="24" :md="12">
             <el-card shadow="never">
-              <template #header>📓 农事记录</template>
+              <template #header><AppIcon name="notebook" :size="15" /> 农事记录</template>
               <el-timeline v-if="d.logs?.length">
                 <el-timeline-item v-for="l in d.logs" :key="l.id" :timestamp="fmtDate(l.logDate)">
                   <b>{{ logTypeMap[l.logType]?.text || l.logType }}</b>
@@ -38,7 +38,7 @@
           </el-col>
           <el-col :xs="24" :md="12">
             <el-card shadow="never">
-              <template #header>🔄 流转链路</template>
+              <template #header><AppIcon name="refresh" :size="15" /> 流转链路</template>
               <el-timeline v-if="d.records?.length">
                 <el-timeline-item v-for="r in d.records" :key="r.id" :timestamp="fmtTime(r.operateTime)">
                   <b>{{ traceTypeMap[r.type]?.text || r.type }}</b>
@@ -61,6 +61,7 @@ import { ref } from 'vue'
 import http from '../../api/http'
 import { batchStatusMap, fmtDate, fmtTime, logTypeMap, traceTypeMap } from '../../utils'
 import type { DealerTraceData } from '../../types'
+import AppIcon from '../../components/AppIcon.vue'
 
 const traceCode = ref<string>('')
 const searched = ref<boolean>(false)

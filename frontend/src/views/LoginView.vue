@@ -12,7 +12,7 @@
           <div
 v-for="(r, key) in roleMap" :key="key" class="role-tab"
                :class="{ active: form.role === key }" @click="switchRole(key)">
-            <span class="tab-icon">{{ r.icon }}</span>{{ r.name }}
+            <span class="tab-icon"><AppIcon :name="r.icon" :size="15" /></span>{{ r.name }}
           </div>
         </div>
 
@@ -23,14 +23,14 @@ v-for="(r, key) in roleMap" :key="key" class="role-tab"
           <el-form @submit.prevent>
             <el-form-item>
               <el-input v-model="form.username" size="large" placeholder="请输入账号" autocomplete="username">
-                <template #prefix>👤</template>
+                <template #prefix><AppIcon name="user" :size="15" /></template>
               </el-input>
             </el-form-item>
             <el-form-item>
               <el-input
 v-model="form.password" size="large" type="password" show-password
                         placeholder="请输入密码" autocomplete="current-password" @keyup.enter="onLogin">
-                <template #prefix>🔒</template>
+                <template #prefix><AppIcon name="lock" :size="15" /></template>
               </el-input>
             </el-form-item>
             <el-button class="btn-submit" size="large" :loading="loading" @click="onLogin">登 录</el-button>
@@ -42,13 +42,13 @@ v-model="form.password" size="large" type="password" show-password
         <div class="slogan">从田间到餐桌 · 每一步都可信</div>
         <div class="test-tip">测试账号：farmer01 / dealer01 / admin，密码均为 123456</div>
         <div class="consumer-entry">
-          <router-link to="/assistant" class="entry-link">🛡️ 消费助手</router-link>
+          <router-link to="/assistant" class="entry-link"><AppIcon name="cherry" :size="13" /> 消费助手</router-link>
           <span class="mx">·</span>
-          <router-link to="/complaint/new" class="entry-link">📢 我要投诉</router-link>
+          <router-link to="/complaint/new" class="entry-link"><AppIcon name="warning" :size="13" /> 我要投诉</router-link>
           <span class="mx">·</span>
-          <router-link to="/complaint/query" class="entry-link">🔍 投诉查询</router-link>
+          <router-link to="/complaint/query" class="entry-link"><AppIcon name="search" :size="13" /> 投诉查询</router-link>
           <span class="mx">·</span>
-          <router-link to="/codes" class="entry-link">🔖 溯源码查询中心</router-link>
+          <router-link to="/codes" class="entry-link"><AppIcon name="bookmark" :size="13" /> 溯源码查询中心</router-link>
         </div>
       </div>
     </div>
@@ -60,6 +60,7 @@ import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { login, roleMap, type Role } from '../store/auth'
+import AppIcon from '../components/AppIcon.vue'
 
 const route = useRoute()
 const router = useRouter()

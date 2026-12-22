@@ -5,14 +5,14 @@
     <el-row :gutter="16">
       <el-col :xs="24" :md="10">
         <el-card shadow="never" class="scan-today-card" style="margin-bottom: 16px">
-          <template #header>📱 今日扫码量</template>
+          <template #header><AppIcon name="phone" :size="15" /> 今日扫码量</template>
           <div class="today-body">
             <div class="today-num">{{ d.todayCount }}</div>
             <div class="today-trend">较昨日 {{ trend > 0 ? '+' + trend : trend }} 次</div>
           </div>
         </el-card>
         <el-card shadow="never">
-          <template #header>🔥 热门批次 TOP10</template>
+          <template #header><AppIcon name="star" :size="15" /> 热门批次 TOP10</template>
           <el-table :data="d.hotBatches" size="small">
             <el-table-column type="index" label="#" width="50" />
             <el-table-column prop="crop_name" label="作物" width="100" />
@@ -23,11 +23,11 @@
       </el-col>
       <el-col :xs="24" :md="14">
         <el-card shadow="never" style="margin-bottom: 16px">
-          <template #header>📈 近 7 天扫码量</template>
+          <template #header><AppIcon name="chart" :size="15" /> 近 7 天扫码量</template>
           <ChartBox :option="lineOption" height="260px" />
         </el-card>
         <el-card shadow="never">
-          <template #header>📋 扫码明细（最近 200 条）</template>
+          <template #header><AppIcon name="list" :size="15" /> 扫码明细（最近 200 条）</template>
           <el-table :data="d.scanLogs" size="small" max-height="360">
             <el-table-column prop="traceCode" label="溯源码" min-width="170" />
             <el-table-column prop="cropName" label="作物" width="90" />
@@ -48,6 +48,7 @@ import { computed, onMounted, ref } from 'vue'
 import type { EChartsOption } from 'echarts'
 import http from '../../api/http'
 import ChartBox from '../../components/ChartBox.vue'
+import AppIcon from '../../components/AppIcon.vue'
 import { fmtTime } from '../../utils'
 import type { ScanStatsData } from '../../types'
 

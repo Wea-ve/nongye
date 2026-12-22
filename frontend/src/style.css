@@ -1,16 +1,26 @@
-/* ===== 全局主题：绿色农业风 ===== */
+/* ===== 全局主题：墨绿田野 · 麦金点缀 · 暖米底 ===== */
 :root {
+  /* 品牌绿（深林墨绿） */
   --brand: #2e7d32;
-  --brand-deep: #1b5e20;
+  --brand-deep: #14351f;
   --brand-light: #43a047;
-  --brand-bg: #f4f7f4;
+  /* 点缀麦金 / 泥土棕 */
+  --accent-gold: #d99a2b;
+  --accent-gold-soft: #f3e3c2;
+  --soil: #6b4f2e;
+  /* 暖调底色与卡片 */
+  --brand-bg: #f6f2e7;
+  --card-bg: #fffdf8;
+  --card-line: #e9e4d2;
+  --text-main: #26332a;
+  --text-secondary: #6b7a6e;
   /* Element Plus 主色改绿 */
   --el-color-primary: #2e7d32;
   --el-color-primary-light-3: #57965c;
   --el-color-primary-light-5: #7fb283;
   --el-color-primary-light-7: #a9cfac;
   --el-color-primary-light-8: #c2dfc4;
-  --el-color-primary-light-9: #e3f0e4;
+  --el-color-primary-light-9: #eef3e6;
   --el-color-primary-dark-2: #256429;
 }
 
@@ -19,8 +29,15 @@
 body {
   margin: 0;
   font-family: "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif;
-  background: var(--brand-bg);
-  color: #303133;
+  background-color: var(--brand-bg);
+  /* 极淡田垄底纹：斜向细线，透明度压在 5% 以内，只做质感不抢内容 */
+  background-image:
+    repeating-linear-gradient(115deg,
+      rgba(20, 53, 31, 0.035) 0px,
+      rgba(20, 53, 31, 0.035) 1px,
+      transparent 1px,
+      transparent 26px);
+  color: var(--text-main);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -30,11 +47,12 @@ body {
   margin: 0 auto;
 }
 
-/* 卡片圆角阴影微调 */
+/* 卡片圆角阴影微调：暖调纸感，阴影偏泥土棕而非冷灰 */
 .el-card {
-  border-radius: 12px;
-  border: none;
-  box-shadow: 0 2px 12px rgba(31, 66, 39, 0.06) !important;
+  border-radius: 14px;
+  border: 1px solid var(--card-line);
+  background: var(--card-bg);
+  box-shadow: 0 2px 12px rgba(60, 45, 20, 0.08) !important;
 }
 
 /* 页面淡入上浮动画（对齐旧版视觉） */
@@ -55,17 +73,18 @@ body {
 .page-title {
   font-size: 19px;
   font-weight: 700;
-  color: #23422a;
+  color: var(--brand-deep);
   display: flex;
   align-items: center;
   gap: 8px;
 }
+/* 标题前缀：短横线 + 麦金小点，替代通用竖条 */
 .page-title::before {
   content: '';
-  width: 5px;
-  height: 20px;
+  width: 18px;
+  height: 3px;
   border-radius: 3px;
-  background: linear-gradient(180deg, var(--brand-light), var(--brand-deep));
+  background: linear-gradient(90deg, var(--brand-deep), var(--accent-gold));
 }
 
 /* 工具栏（搜索+按钮） */
@@ -84,9 +103,10 @@ body {
   align-items: center;
   gap: 14px;
   padding: 18px 20px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 2px 12px rgba(31, 66, 39, 0.06);
+  border-radius: 14px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-line);
+  box-shadow: 0 2px 12px rgba(60, 45, 20, 0.08);
 }
 .stat-card .stat-icon {
   width: 48px;
@@ -103,22 +123,41 @@ body {
   font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 .stat-card .stat-label {
   font-size: 13px;
-  color: #8a9a8e;
+  color: var(--text-secondary);
 }
 
 /* 表格底色 */
-.el-table { --el-table-header-bg-color: #eef5ef; }
+.el-table { --el-table-header-bg-color: #f0ecdc; }
 
-/* 溯源详情 hero */
+/* ===== 空状态：暖灰文案 + 收窄默认插画，配合 EmptyState 漫画插画 ===== */
+.el-empty {
+  --el-empty-description-margin-top: 14px;
+  --el-empty-image-width: 110px;
+}
+.el-empty__description p { color: #8a9a8f; font-size: 13px; }
+.el-empty__image svg { color: #c8d8c2; }
+
+/* ===== 加载态：暖绿遮罩 + 主色 spinner ===== */
+.el-loading-mask {
+  background-color: rgba(246, 242, 231, .72);
+  backdrop-filter: blur(2px);
+}
+.el-loading-spinner .path { stroke: #2e7d32; }
+.el-loading-spinner .el-loading-text { color: #6b7a6e; }
+
+/* 溯源详情 hero：墨绿到品牌绿渐变，叠一束麦金暖光 */
 .trace-hero {
   border-radius: 16px;
   padding: 26px 28px;
   color: #fff;
-  background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 55%, #43a047 100%);
-  box-shadow: 0 10px 30px rgba(27, 94, 32, 0.25);
+  background:
+    radial-gradient(600px 220px at 88% 0%, rgba(217, 154, 43, 0.28), transparent 60%),
+    linear-gradient(135deg, #14351f 0%, #2e7d32 55%, #43a047 100%);
+  box-shadow: 0 10px 30px rgba(20, 53, 31, 0.28);
 }
 
 /* 移动端适配 */
@@ -165,9 +204,10 @@ body {
   margin-bottom: 16px;
   color: #fff;
   text-align: center;
-  background: linear-gradient(rgba(20, 58, 28, .55), rgba(20, 58, 28, .55)),
-              url('./assets/login-bg.jpg') center / cover no-repeat;
-  box-shadow: 0 4px 16px rgba(31, 66, 39, .14);
+  background:
+    linear-gradient(rgba(20, 53, 31, .62), rgba(20, 53, 31, .55)),
+    url('./assets/login-bg.jpg') center / cover no-repeat;
+  box-shadow: 0 4px 16px rgba(20, 53, 31, .18);
 }
 .cq-hero h2 { margin: 0 0 10px; font-size: 26px; letter-spacing: 1px; }
 .cq-hero p { margin: 0; font-size: 14px; line-height: 1.7; opacity: .92; }

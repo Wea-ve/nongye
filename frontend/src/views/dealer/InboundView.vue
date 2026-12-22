@@ -7,7 +7,7 @@
         <el-input
 v-model="traceCode" placeholder="输入溯源码查询批次" clearable style="width: 280px"
                   @keyup.enter="query">
-          <template #prefix>🔖</template>
+          <template #prefix><AppIcon name="bookmark" :size="15" /></template>
         </el-input>
         <el-button type="primary" @click="query">查询</el-button>
       </div>
@@ -42,6 +42,7 @@ v-model="traceCode" placeholder="输入溯源码查询批次" clearable style="w
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '../../api/http'
+import AppIcon from '../../components/AppIcon.vue'
 import { batchStatusMap } from '../../utils'
 import type { CropBatch, DealerTraceData } from '../../types'
 

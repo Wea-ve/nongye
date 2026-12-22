@@ -28,7 +28,7 @@
       </el-table>
     </el-card>
 
-    <el-dialog v-model="addVisible" title="上传检测报告" width="480px">
+    <el-dialog v-model="addVisible" title="上传检测报告" width="90%" :style="{ maxWidth: '480px' }">
       <el-form label-width="90px">
         <el-form-item label="批次" required>
           <el-select v-model="addForm.batchId" style="width: 100%">

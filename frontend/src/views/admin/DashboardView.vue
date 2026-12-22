@@ -3,36 +3,36 @@
     <div class="page-head"><div class="page-title">工作台</div></div>
 
     <div class="stat-grid">
-      <StatCard :value="d.batchTotal" label="种植批次" icon="🌾" />
-      <StatCard :value="d.farmerCount" label="农户账号" icon="🧑‍🌾" color="linear-gradient(135deg, #1e88e5, #1565c0)" />
-      <StatCard :value="d.dealerCount" label="经销商账号" icon="🚚" color="linear-gradient(135deg, #fb8c00, #ef6c00)" />
-      <StatCard :value="d.pendingCount" label="待处理投诉" icon="📨" color="linear-gradient(135deg, #e53935, #c62828)" />
-      <StatCard :value="d.complaintTotal" label="投诉总数" icon="📬" color="linear-gradient(135deg, #8e24aa, #6a1b9a)" />
-      <StatCard :value="d.scanToday" label="今日扫码" icon="📱" color="linear-gradient(135deg, #43a047, #1b5e20)" />
+      <StatCard :value="d.batchTotal" label="种植批次" icon="crop" />
+      <StatCard :value="d.farmerCount" label="农户账号" icon="farmer" color="linear-gradient(135deg, #1e88e5, #1565c0)" />
+      <StatCard :value="d.dealerCount" label="经销商账号" icon="dealer" color="linear-gradient(135deg, #fb8c00, #ef6c00)" />
+      <StatCard :value="d.pendingCount" label="待处理投诉" icon="message" color="linear-gradient(135deg, #e53935, #c62828)" />
+      <StatCard :value="d.complaintTotal" label="投诉总数" icon="ticket" color="linear-gradient(135deg, #8e24aa, #6a1b9a)" />
+      <StatCard :value="d.scanToday" label="今日扫码" icon="phone" color="linear-gradient(135deg, #43a047, #1b5e20)" />
     </div>
 
     <el-row :gutter="16" style="margin-top: 16px">
       <el-col :xs="24" :md="12">
         <el-card shadow="never">
-          <template #header>🥬 各作物产量分布（斤）</template>
+          <template #header><AppIcon name="crop" :size="15" /> 各作物产量分布（斤）</template>
           <ChartBox :option="cropPie" height="300px" />
         </el-card>
       </el-col>
       <el-col :xs="24" :md="12">
         <el-card shadow="never">
-          <template #header>📨 投诉状态分布</template>
+          <template #header><AppIcon name="message" :size="15" /> 投诉状态分布</template>
           <ChartBox :option="complaintPie" height="300px" />
         </el-card>
       </el-col>
       <el-col :xs="24" :md="12" style="margin-top: 16px">
         <el-card shadow="never">
-          <template #header>📈 近 7 天流转量</template>
+          <template #header><AppIcon name="refresh" :size="15" /> 近 7 天流转量</template>
           <ChartBox :option="traceLine" height="300px" />
         </el-card>
       </el-col>
       <el-col :xs="24" :md="12" style="margin-top: 16px">
         <el-card shadow="never">
-          <template #header>📱 近 7 天扫码量</template>
+          <template #header><AppIcon name="phone" :size="15" /> 近 7 天扫码量</template>
           <ChartBox :option="scanLine" height="300px" />
         </el-card>
       </el-col>
@@ -46,6 +46,7 @@ import type { EChartsOption } from 'echarts'
 import http from '../../api/http'
 import StatCard from '../../components/StatCard.vue'
 import ChartBox from '../../components/ChartBox.vue'
+import AppIcon from '../../components/AppIcon.vue'
 import { complaintStatusMap, type DictItem } from '../../utils'
 import type { AdminDashboard, CountRow, StatRow } from '../../types'
 
@@ -62,10 +63,13 @@ const d = ref<AdminDashboard>({
   scan7days: []
 })
 
-const toPieData = (rows: StatRow[] | undefined, map?: Record<string, DictItem>) => (rows || []).map(r => ({
-  name: map?.[r.status || '']?.text || r.crop_name || r.status,
-  value: Number(r.cnt || r.total || 0)
-}))
+const toPieData = (rows: StatRow[] | undefined, map?: Record<string, DictItem>) => {
+  const list = (rows || []).map(r => ({
+    name: map?.[r.status || '']?.text || r.crop_name || r.status,
+    value: Number(r.cnt || r.total || 0)
+  }))
+  return list.length ? list : [{ name: '暂无数据', value: 1, itemStyle: { color: '#e9e4d2' } }]
+}
 
 const cropPie = computed<EChartsOption>(() => ({
   tooltip: { trigger: 'item', formatter: '{b}: {c} 斤 ({d}%)' },

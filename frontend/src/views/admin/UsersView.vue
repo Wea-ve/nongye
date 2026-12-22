@@ -46,12 +46,12 @@ v-model="keyword" placeholder="搜索账号 / 姓名 / 手机号" clearable styl
       </el-table>
     </el-card>
 
-    <el-dialog v-model="addVisible" title="新增账号（仅农户/经销商）" width="460px">
+    <el-dialog v-model="addVisible" title="新增账号（仅农户/经销商）" width="90%" :style="{ maxWidth: '460px' }">
       <el-form label-width="80px">
         <el-form-item label="角色" required>
           <el-radio-group v-model="addForm.role">
-            <el-radio value="farmer">🧑‍🌾 农户</el-radio>
-            <el-radio value="dealer">🚚 经销商</el-radio>
+            <el-radio value="farmer"><AppIcon name="farmer" :size="13" /> 农户</el-radio>
+            <el-radio value="dealer"><AppIcon name="dealer" :size="13" /> 经销商</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="账号" required><el-input v-model="addForm.username" placeholder="至少 3 位" /></el-form-item>
@@ -72,6 +72,7 @@ v-model="keyword" placeholder="搜索账号 / 姓名 / 手机号" clearable styl
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '../../api/http'
+import AppIcon from '../../components/AppIcon.vue'
 import { fmtTime } from '../../utils'
 import type { AdminUsersData } from '../../types'
 

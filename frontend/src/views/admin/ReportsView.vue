@@ -3,8 +3,8 @@
     <div class="page-head"><div class="page-title">检测报告监管</div></div>
 
     <div class="stat-grid" style="margin-bottom: 16px">
-      <StatCard :value="d.qualifiedCount" label="合格报告" icon="✅" />
-      <StatCard :value="d.unqualifiedCount" label="不合格报告" icon="❌" color="linear-gradient(135deg, #e53935, #c62828)" />
+      <StatCard :value="d.qualifiedCount" label="合格报告" icon="check" />
+      <StatCard :value="d.unqualifiedCount" label="不合格报告" icon="close" color="linear-gradient(135deg, #e53935, #c62828)" />
     </div>
 
     <el-card shadow="never">

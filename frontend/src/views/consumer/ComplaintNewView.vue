@@ -3,7 +3,7 @@
     <header class="t-nav">
       <div class="t-brand"><img class="brand-ico" src="../../assets/logo-icon.svg" alt="安溯·知源" />安溯·知源</div>
       <div class="t-links">
-        <router-link to="/assistant">🛡️ 消费助手</router-link>
+        <router-link to="/assistant">消费助手</router-link>
         <router-link to="/complaint/query">投诉查询</router-link>
         <router-link to="/login">管理入口</router-link>
       </div>
@@ -11,7 +11,7 @@
 
     <div class="t-body">
       <section class="cq-hero">
-        <h2>📢 我要投诉</h2>
+        <h2>我要投诉</h2>
         <p>遇到变质、缺斤少两或信息不实？填写下方表单提交，工作人员会尽快核实处理</p>
       </section>
 
@@ -100,7 +100,7 @@ async function submit(): Promise<void> {
 </script>
 
 <style scoped>
-.trace-page { min-height: 100vh; background: #f4f7f4; }
+.trace-page { min-height: 100vh; background: var(--brand-bg); }
 .t-nav {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 20px; background: #fff; box-shadow: 0 1px 8px rgba(31, 66, 39, .08);

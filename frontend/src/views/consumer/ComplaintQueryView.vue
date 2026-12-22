@@ -3,7 +3,7 @@
     <header class="t-nav">
       <div class="t-brand"><img class="brand-ico" src="../../assets/logo-icon.svg" alt="安溯·知源" />安溯·知源</div>
       <div class="t-links">
-        <router-link to="/assistant">🛡️ 消费助手</router-link>
+        <router-link to="/assistant">消费助手</router-link>
         <router-link to="/complaint/new">我要投诉</router-link>
         <router-link to="/login">管理入口</router-link>
       </div>
@@ -11,17 +11,17 @@
 
     <div class="t-body">
       <section class="cq-hero">
-        <h2>📨 投诉进度查询</h2>
+        <h2>投诉进度查询</h2>
         <p>输入手机号或查询码，跟踪工单处理进度、管理员回复与办结反馈</p>
       </section>
 
       <el-card shadow="never" class="t-card">
-        <template #header>🔍 查询条件</template>
+        <template #header><AppIcon name="search" :size="15" /> 查询条件</template>
         <div style="display: flex; gap: 10px; flex-wrap: wrap">
           <el-input
 v-model="keyword" placeholder="输入手机号或查询码" clearable
                     style="max-width: 320px" @keyup.enter="load">
-            <template #prefix>🔑</template>
+            <template #prefix><AppIcon name="lock" :size="14" /></template>
           </el-input>
           <el-button type="primary" :loading="loading" @click="load">查询</el-button>
         </div>
@@ -63,7 +63,7 @@ v-if="!loading && searched && !list.length"
         </div>
 
         <div v-if="c.reply" class="c-block admin">
-          <div class="c-label">👨‍💼 管理员回复（{{ fmtTime(c.replyTime) }}）</div>
+          <div class="c-label"><AppIcon name="user" :size="13" /> 管理员回复（{{ fmtTime(c.replyTime) }}）</div>
           <div class="c-content">{{ c.reply }}</div>
         </div>
 
@@ -85,7 +85,7 @@ v-if="!loading && searched && !list.length"
         </el-card>
 
         <div v-if="c.consumerReply" class="c-block consumer">
-          <div class="c-label">🙋 您的确认反馈（{{ fmtTime(c.consumerReplyTime) }}）· 工单已办结</div>
+          <div class="c-label"><AppIcon name="user" :size="13" /> 您的确认反馈（{{ fmtTime(c.consumerReplyTime) }}）· 工单已办结</div>
           <div class="c-content">{{ c.consumerReply }}</div>
         </div>
 
@@ -116,6 +116,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import http from '../../api/http'
 import { complaintStatusMap, complaintTypeMap, fmtTime } from '../../utils'
+import AppIcon from '../../components/AppIcon.vue'
 import type { Complaint } from '../../types'
 
 const route = useRoute()
@@ -189,11 +190,11 @@ function slaLabel(c: Complaint): { text: string; color: string } {
   if (c.firstReplyTime) return { text: `管理员已在 ${c.firstReplyTime.slice(5, 16)} 首次回复`, color: '#52c41a' }
   if (Integer(c.overdue) === 1 || sec <= 0) {
     const lateH = Math.abs(Math.floor(sec / 3600))
-    return { text: `⚠️ SLA 已超时 ${lateH} 小时，已自动升级管理员紧急处理`, color: '#f56c6c' }
+    return { text: `SLA 已超时 ${lateH} 小时，已自动升级管理员紧急处理`, color: '#f56c6c' }
   }
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60)
-  if (sec < 3600) return { text: `⏳ 剩余 ${m} 分钟 SLA`, color: '#faad14' }
-  return { text: `⏳ 剩余 ${h} 小时 ${m} 分钟 SLA`, color: '#1677ff' }
+  if (sec < 3600) return { text: `剩余 ${m} 分钟 SLA`, color: '#faad14' }
+  return { text: `剩余 ${h} 小时 ${m} 分钟 SLA`, color: '#d99a2b' }
 }
 function slaPercentage(c: Complaint): number {
   if (!c.createTime) return 50
@@ -207,12 +208,12 @@ function slaBarColor(c: Complaint): string {
   const pct = slaPercentage(c)
   if (pct >= 90) return '#f56c6c'
   if (pct >= 70) return '#faad14'
-  return '#1677ff'
+  return '#d99a2b'
 }
 </script>
 
 <style scoped>
-.trace-page { min-height: 100vh; background: #f4f7f4; }
+.trace-page { min-height: 100vh; background: var(--brand-bg); }
 .t-nav {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 20px; background: #fff; box-shadow: 0 1px 8px rgba(31, 66, 39, .08);
@@ -231,9 +232,9 @@ function slaBarColor(c: Complaint): string {
 .c-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .c-no { font-weight: 700; color: #23422a; }
 .c-time { font-size: 12.5px; color: #999; }
-.c-block { border-radius: 10px; padding: 12px 14px; margin-top: 12px; background: #f7f9f7; }
-.c-block.admin { background: #f2f8f2; border: 1px solid #dcecdc; }
-.c-block.consumer { background: #eef5fd; border: 1px solid #d3e5f7; }
+.c-block { border-radius: 10px; padding: 12px 14px; margin-top: 12px; background: #fbf8ee; }
+.c-block.admin { background: #f3ecd9; border: 1px solid #e9e4d2; }
+.c-block.consumer { background: #fbf8ee; border: 1px solid #e6d8b4; }
 .c-label { font-size: 12.5px; color: #7d8f81; margin-bottom: 6px; }
 .c-content { font-size: 14px; color: #333; line-height: 1.6; white-space: pre-wrap; }
 .sla-bar { display: flex; flex-direction: column; gap: 8px; }

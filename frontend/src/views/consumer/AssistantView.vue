@@ -13,7 +13,7 @@
       <!-- 左侧：上下文栏 -->
       <aside class="assistant-side">
         <el-card shadow="never" class="t-card side-profile">
-          <div class="sp-avatar">🌾</div>
+          <div class="sp-avatar"><AppIcon name="cherry" :size="26" /></div>
           <div class="sp-info">
             <div class="sp-name">{{ nickname }}</div>
             <el-tag v-if="consumer.profile?.trustLevel" size="small" effect="dark" type="success" style="border:none">
@@ -24,7 +24,7 @@
         </el-card>
 
         <el-card shadow="never" class="t-card">
-          <template #header>⚡ 快捷问句</template>
+          <template #header><AppIcon name="star" :size="15" /> 快捷问句</template>
           <div class="quick-q-list">
             <div v-for="q in quickQuestions" :key="q" class="quick-q" @click="sendQuick(q)">
               {{ q }}
@@ -33,7 +33,7 @@
         </el-card>
 
         <el-card shadow="never" class="t-card">
-          <template #header>🛒 常购清单</template>
+          <template #header><AppIcon name="cart" :size="15" /> 常购清单</template>
           <div v-if="subscriptions.length" class="sub-list">
             <div
 v-for="(s, i) in subscriptions" :key="i" class="sub-item"
@@ -44,21 +44,21 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
               <span v-if="s.traceCode" class="sub-go" title="查看批次溯源页，可加入常购/发起售后">溯源 →</span>
             </div>
           </div>
-          <el-empty v-else description="还没有常购清单" :image-size="60" />
+          <EmptyState description="还没有常购清单" />
         </el-card>
 
         <el-card shadow="never" class="t-card">
-          <template #header>📰 最近动态</template>
+          <template #header><AppIcon name="list" :size="15" /> 最近动态</template>
           <div v-if="events.length" class="event-list">
             <div v-for="(e, i) in events" :key="i" class="event-item">
-              <span class="event-ico">{{ e.icon }}</span>
+              <span class="event-ico"><AppIcon :name="e.icon" :size="14" /></span>
               <div class="event-body">
                 <div class="event-text">{{ e.text }}</div>
                 <div class="event-time">{{ e.time }}</div>
               </div>
             </div>
           </div>
-          <el-empty v-else description="暂无动态" :image-size="60" />
+          <EmptyState description="暂无动态" />
         </el-card>
       </aside>
 
@@ -67,10 +67,10 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
         <el-card shadow="never" class="t-card chat-card">
           <template #header>
             <div class="chat-head">
-              <span>🤖 消费助手</span>
+              <span><AppIcon name="chat" :size="15" /> 消费助手</span>
               <div class="chat-head-btns">
                 <el-tag v-if="batchId" size="small" effect="plain">批次 #{{ batchId }}</el-tag>
-                <el-button text size="small" @click="clearChat" v-if="messages.length">🗑️ 清空</el-button>
+                <el-button text size="small" @click="clearChat" v-if="messages.length"><AppIcon name="delete" :size="13" /> 清空</el-button>
               </div>
             </div>
           </template>
@@ -91,12 +91,12 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
                 <!-- 工具徽章 -->
                 <div v-if="m.tools && m.tools.length" class="chat-tools">
                   <span v-for="(t, ti) in m.tools" :key="ti" class="chat-tool-chip" :title="t.summary">
-                    🔧 {{ t.label }}
+                    <AppIcon name="tools" :size="11" /> {{ t.label }}
                   </span>
                 </div>
                 <!-- 答案依据 -->
                 <div v-if="m.sources && m.sources.length" class="chat-sources">
-                  <div class="chat-sources-title">📎 答案依据</div>
+                  <div class="chat-sources-title"><AppIcon name="postcard" :size="12" /> 答案依据</div>
                   <div v-for="(s, si) in m.sources" :key="si" class="chat-source-item">
                     <span class="chat-source-type">{{ sourceTypeMap[s.type] || '资料' }}</span>
                     <span class="chat-source-label">{{ s.label }}</span>
@@ -117,7 +117,7 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
               <div class="chat-bubble chat-thinking">
                 <div v-if="!steps.length">正在思考…</div>
                 <div v-for="(s, si) in steps" :key="si" class="chat-step">
-                  <span class="chat-step-dot">✓</span>{{ s.summary }}
+                  <span class="chat-step-dot"><AppIcon name="check" :size="12" /></span>{{ s.summary }}
                 </div>
               </div>
             </div>
@@ -126,16 +126,16 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
           <div v-if="imagePending" class="chat-img-preview">
             <img :src="imagePending" alt="待发送图片" />
             <span class="chat-img-tip">将识别照片中的农产品 / 农药包装后作答</span>
-            <el-button text circle size="small" @click="imagePending = ''">✕</el-button>
+            <el-button text circle size="small" @click="imagePending = ''"><AppIcon name="close" :size="14" /></el-button>
           </div>
           <div class="chat-input">
             <input ref="fileEl" type="file" accept="image/*" class="hidden-file" @change="onPickImage" />
             <el-tooltip content="拍照或上传图片，AI 先识别再结合批次数据回答" placement="top">
-              <el-button class="img-btn" size="large" :disabled="loading" @click="fileEl?.click()">📷</el-button>
+              <el-button class="img-btn" size="large" :disabled="loading" @click="fileEl?.click()"><AppIcon name="camera" :size="16" /></el-button>
             </el-tooltip>
             <el-tooltip v-if="speechSupported" :content="listening ? '正在收音，点击结束' : '语音提问'" placement="top">
               <el-button class="img-btn mic-btn" :class="{ on: listening }" size="large"
-                         :disabled="loading" @click="onMic">{{ listening ? '⏹' : '🎤' }}</el-button>
+                         :disabled="loading" @click="onMic"><AppIcon :name="listening ? 'close' : 'mic'" :size="16" /></el-button>
             </el-tooltip>
             <el-input
 v-model="input" :placeholder="listening ? '正在听…请说话' : '问我：这箱菜怎么存？什么时候再买？'"
@@ -157,6 +157,8 @@ import http from '../../api/http'
 import { consumer, fetchConsumerMe } from '../../store/auth'
 import { chatStream, sourceTypeMap, type ChatMessage, type ChatPayload, type StreamEvent } from '../../components/AiChat.vue'
 import { useSpeechInput } from '../../composables/useSpeechInput'
+import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -261,7 +263,7 @@ async function loadSide(): Promise<void> {
   try {
     const list = await http.get<any[]>('/api/consumer/event?limit=5')
     events.value = (list || []).map(raw => ({
-      icon: raw.icon || '📌',
+      icon: raw.icon || 'bell',
       text: raw.text || raw.content || String(raw),
       time: raw.time || raw.date || ''
     }))
@@ -411,7 +413,7 @@ onMounted(async () => {
 
 <style scoped>
 /* 复用 consumer 公共样式 */
-.trace-page { min-height: 100vh; background: #f4f7f4; }
+.trace-page { min-height: 100vh; background: var(--brand-bg); }
 .t-nav {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 20px; background: #fff;
@@ -451,25 +453,25 @@ onMounted(async () => {
 /* 快捷问句 */
 .quick-q-list { display: flex; flex-direction: column; gap: 8px; }
 .quick-q {
-  padding: 10px 12px; background: #f7faf7;
+  padding: 10px 12px; background: #fbf8ee;
   border: 1px solid #e8f1e8; border-radius: 8px;
   font-size: 13px; color: #23422a; cursor: pointer;
   transition: all .15s;
 }
-.quick-q:hover { background: #e8f5e9; border-color: #c8e6c9; color: #1b5e20; }
+.quick-q:hover { background: #f3ecd9; border-color: #e6d8b4; color: #1b5e20; }
 
 /* 常购清单 */
 .sub-list { display: flex; flex-direction: column; gap: 8px; }
 .sub-item {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 8px 10px; background: #f7faf7; border-radius: 6px;
+  padding: 8px 10px; background: #fbf8ee; border-radius: 6px;
   font-size: 13px; flex-wrap: wrap; gap: 6px;
 }
 .sub-crop { font-weight: 600; color: #23422a; }
-.sub-next { font-size: 12px; color: #2e7d32; background: #e8f5e9; border-radius: 4px; padding: 0 6px; }
+.sub-next { font-size: 12px; color: #2e7d32; background: #f3ecd9; border-radius: 4px; padding: 0 6px; }
 .sub-cycle { font-size: 12px; color: #8a9a8e; }
 .sub-link { cursor: pointer; transition: all .15s; }
-.sub-link:hover { background: #e8f5e9; }
+.sub-link:hover { background: #f3ecd9; }
 .sub-link:hover .sub-go { text-decoration: underline; }
 .sub-go { font-size: 12px; color: #2e7d32; margin-left: auto; }
 
@@ -509,7 +511,7 @@ onMounted(async () => {
 @keyframes chat-blink { 50% { opacity: 0; } }
 .chat-thinking { color: #999; }
 .chat-step { display: flex; align-items: flex-start; gap: 4px; color: #4a674e; font-size: 13px; }
-.chat-step-dot { color: #2e7d32; font-weight: 700; }
+.chat-step-dot { display: inline-flex; align-items: center; color: #2e7d32; font-weight: 700; }
 
 /* AI 思考阶段条：让"AI 在做什么"可见 */
 .chat-phase-bar {
@@ -534,12 +536,13 @@ onMounted(async () => {
 /* 工具徽章 */
 .chat-tools { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
 .chat-tool-chip {
-  font-size: 11px; color: #1b5e20; background: #e8f5e9;
-  border: 1px solid #c8e6c9; border-radius: 10px; padding: 1px 8px;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: #1b5e20; background: #f3ecd9;
+  border: 1px solid #e6d8b4; border-radius: 10px; padding: 1px 8px;
 }
 /* 依据 */
 .chat-sources { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #dcecdc; }
-.chat-sources-title { font-size: 11px; color: #7d8f81; margin-bottom: 4px; }
+.chat-sources-title { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #7d8f81; margin-bottom: 4px; }
 .chat-source-item { font-size: 12px; color: #4a674e; line-height: 1.7; }
 .chat-source-type {
   background: #eef5ee; border: 1px solid #d5e8d6; color: #1b5e20;
@@ -552,7 +555,7 @@ onMounted(async () => {
 .chat-input { display: flex; gap: 10px; padding: 12px 14px; border-top: 1px solid #eee; }
 .chat-input .el-input { flex: 1; }
 .hidden-file { display: none; }
-.img-btn { padding: 0 14px; font-size: 18px; }
+.img-btn { padding: 0 14px; display: inline-flex; align-items: center; }
 /* 收音中的语音按钮：红色描边 + 呼吸动画 */
 .mic-btn.on {
   border-color: #e53935; color: #e53935; background: #fff5f5;

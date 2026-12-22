@@ -61,7 +61,7 @@ v-if="isAdmin" :value="pendingTotal" :hidden="pendingTotal === 0" class="bell"
 v-for="item in menus" :key="item.path"
                  class="menu-item" :class="{ active: isActive(item) }"
                  @click="go(item)">
-              <span class="menu-icon">{{ item.icon }}</span>
+              <span class="menu-icon"><AppIcon :name="item.icon" :size="17" /></span>
               <span>{{ item.title }}</span>
             </div>
           </nav>
@@ -80,7 +80,7 @@ v-for="item in menus" :key="item.path"
     </main>
 
     <!-- 个人中心弹窗 -->
-    <el-dialog v-model="profileVisible" title="个人中心" width="460px">
+    <el-dialog v-model="profileVisible" title="个人中心" width="90%" :style="{ maxWidth: '460px' }">
       <el-tabs v-model="profileTab">
         <el-tab-pane label="基本信息" name="info">
           <div class="avatar-row">
@@ -125,6 +125,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import type { UploadFile } from 'element-plus'
 import http from '../api/http'
 import { auth, logout, roleMap, type AuthUser, type Role } from '../store/auth'
+import AppIcon from './AppIcon.vue'
 
 interface MenuItem {
   path: string
@@ -144,38 +145,38 @@ const router = useRouter()
 const roleInfo = computed<RoleInfo>(() => (auth.user ? roleMap[auth.user.role] : { name: '', icon: '', home: '' }))
 const isAdmin = computed<boolean>(() => auth.user?.role === 'admin')
 
-// 菜单配置（按角色）
+// 菜单配置（按角色），icon 为 AppIcon 语义名
 const MENU: Record<Role, MenuItem[]> = {
   farmer: [
-    { path: '/farmer/dashboard', title: '工作台', icon: '🏠' },
-    { path: '/farmer/batch', title: '种植批次', icon: '🌱' },
-    { path: '/farmer/logs', title: '农事记录', icon: '📓' },
-    { path: '/farmer/trace-codes', title: '溯源码', icon: '🔖' },
-    { path: '/farmer/reports', title: '检测报告', icon: '📋' },
-    { path: '/farmer/sales', title: '销售记录', icon: '💰' },
-    { path: '/farmer/promises', title: '信任承诺', icon: '🤝' },
-    { path: '/farmer/complaints', title: '售后工单', icon: '🛠️' }
+    { path: '/farmer/dashboard', title: '工作台', icon: 'home' },
+    { path: '/farmer/batch', title: '种植批次', icon: 'sprout' },
+    { path: '/farmer/logs', title: '农事记录', icon: 'notebook' },
+    { path: '/farmer/trace-codes', title: '溯源码', icon: 'bookmark' },
+    { path: '/farmer/reports', title: '检测报告', icon: 'doc' },
+    { path: '/farmer/sales', title: '销售记录', icon: 'money' },
+    { path: '/farmer/promises', title: '信任承诺', icon: 'medal' },
+    { path: '/farmer/complaints', title: '售后工单', icon: 'tools' }
   ],
   dealer: [
-    { path: '/dealer/dashboard', title: '工作台', icon: '🏠' },
-    { path: '/dealer/inbound', title: '收货入库', icon: '📥' },
-    { path: '/dealer/outbound', title: '发货出库', icon: '📤' },
-    { path: '/dealer/inbound-records', title: '入库记录', icon: '📄' },
-    { path: '/dealer/outbound-records', title: '出库记录', icon: '📑' },
-    { path: '/dealer/records', title: '经手批次', icon: '📦' },
-    { path: '/dealer/trace', title: '溯源查询', icon: '🔍' }
+    { path: '/dealer/dashboard', title: '工作台', icon: 'home' },
+    { path: '/dealer/inbound', title: '收货入库', icon: 'inbox' },
+    { path: '/dealer/outbound', title: '发货出库', icon: 'outbox' },
+    { path: '/dealer/inbound-records', title: '入库记录', icon: 'files' },
+    { path: '/dealer/outbound-records', title: '出库记录', icon: 'tickets' },
+    { path: '/dealer/records', title: '经手批次', icon: 'box' },
+    { path: '/dealer/trace', title: '溯源查询', icon: 'search' }
   ],
   admin: [
-    { path: '/admin/dashboard', title: '工作台', icon: '📊' },
-    { path: '/admin/bigscreen', title: '可视化大屏', icon: '🖥️' },
-    { path: '/admin/users', title: '用户管理', icon: '👥' },
-    { path: '/admin/complaints', title: '投诉工单', icon: '📨' },
-    { path: '/admin/batches', title: '批次监管', icon: '🌾' },
-    { path: '/admin/farming-logs', title: '农事监管', icon: '📓' },
-    { path: '/admin/reports', title: '检测报告', icon: '📋' },
-    { path: '/admin/trace-records', title: '流转记录', icon: '🔄' },
-    { path: '/admin/trace', title: '溯源查询', icon: '🔍' },
-    { path: '/admin/scan-stats', title: '扫码统计', icon: '📱' }
+    { path: '/admin/dashboard', title: '工作台', icon: 'chart' },
+    { path: '/admin/bigscreen', title: '可视化大屏', icon: 'monitor' },
+    { path: '/admin/users', title: '用户管理', icon: 'users' },
+    { path: '/admin/complaints', title: '投诉工单', icon: 'message' },
+    { path: '/admin/batches', title: '批次监管', icon: 'crop' },
+    { path: '/admin/farming-logs', title: '农事监管', icon: 'notebook' },
+    { path: '/admin/reports', title: '检测报告', icon: 'doc' },
+    { path: '/admin/trace-records', title: '流转记录', icon: 'refresh' },
+    { path: '/admin/trace', title: '溯源查询', icon: 'search' },
+    { path: '/admin/scan-stats', title: '扫码统计', icon: 'phone' }
   ]
 }
 const menus = computed<MenuItem[]>(() => (auth.user ? MENU[auth.user.role] : []))
@@ -343,7 +344,7 @@ onBeforeUnmount(() => {
   80% { transform: rotate(-6deg); }
 }
 .avatar-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 6px; border-radius: 20px; }
-.avatar-wrap:hover { background: #eef5ef; }
+.avatar-wrap:hover { background: #f0ecdc; }
 .avatar { background: linear-gradient(135deg, #43a047, #1b5e20); font-weight: 600; }
 .avatar-name { font-size: 13.5px; color: #34483a; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -373,7 +374,7 @@ onBeforeUnmount(() => {
 .drawer-close { color: #fff; }
 .drawer-user {
   display: flex; align-items: center; gap: 12px;
-  padding: 16px; background: #f2f8f2; border-bottom: 1px solid #e4efe5;
+  padding: 16px; background: #f3ecd9; border-bottom: 1px solid #e9e4d2;
 }
 .drawer-name { font-weight: 600; color: #23422a; }
 .drawer-role { font-size: 12px; color: #7d8f81; }
@@ -384,13 +385,13 @@ onBeforeUnmount(() => {
   color: #3c5244; font-size: 14.5px; cursor: pointer;
   transition: all .18s ease; margin-bottom: 4px;
 }
-.menu-item:hover { background: #eef7ef; transform: translateX(3px); }
+.menu-item:hover { background: #f3ecd9; transform: translateX(3px); }
 .menu-item.active {
   background: linear-gradient(135deg, #43a047, #2e7d32);
   color: #fff; font-weight: 600;
   box-shadow: 0 4px 12px rgba(46, 125, 50, .3);
 }
-.menu-icon { font-size: 17px; }
+.menu-icon { display: inline-flex; align-items: center; width: 20px; }
 .drawer-foot { padding: 14px; text-align: center; font-size: 11.5px; color: #9aab9d; letter-spacing: 1px; }
 
 /* ===== 主内容 ===== */

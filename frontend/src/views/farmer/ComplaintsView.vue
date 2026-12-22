@@ -74,7 +74,7 @@ type="info" :closable="false" show-icon style="margin-bottom: 14px"
       <el-empty v-if="!loading && !rows.length" description="暂无售后工单" :image-size="80" />
     </el-card>
 
-    <el-dialog v-model="replyVisible" title="处理售后工单" width="520px">
+    <el-dialog v-model="replyVisible" title="处理售后工单" width="90%" :style="{ maxWidth: '520px' }">
       <div class="reply-head">
         <el-tag size="small" type="info">{{ current?.queryCode }}</el-tag>
         <span class="reply-crop">{{ current?.cropName }} · {{ typeText(current?.type || '') }}</span>
@@ -207,7 +207,7 @@ onUnmounted(() => { if (ticker) window.clearInterval(ticker) })
 .page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .page-title { font-size: 20px; font-weight: 700; color: #1b3a22; }
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
-.stat-box { background: #fff; border-radius: 10px; padding: 16px 18px; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+.stat-box { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: 10px; padding: 16px 18px; box-shadow: 0 2px 12px rgba(60, 45, 20, .08); }
 .stat-box.danger .stat-num { color: #c62828; }
 .stat-num { font-size: 26px; font-weight: 700; color: #1b3a22; }
 .stat-label { font-size: 12.5px; color: #8a9a8e; margin-top: 4px; }
@@ -218,7 +218,7 @@ onUnmounted(() => { if (ticker) window.clearInterval(ticker) })
 .muted { color: #9aa79d; }
 .reply-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .reply-crop { font-weight: 600; color: #23422a; }
-.reply-content { background: #f7faf7; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #4b5f51; margin-bottom: 12px; }
+.reply-content { background: #fbf8ee; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #4b5f51; margin-bottom: 12px; }
 :deep(.row-overdue) { background: #fff5f5; }
 @media (max-width: 768px) { .stat-grid { grid-template-columns: 1fr; } }
 </style>

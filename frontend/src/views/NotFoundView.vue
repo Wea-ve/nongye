@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import AppIcon from '../components/AppIcon.vue'
 
 const router = useRouter()
 
@@ -11,7 +12,7 @@ function goBack() {
 
 <template>
   <div class="nf">
-    <div class="nf-icon">🧭</div>
+    <div class="nf-icon"><AppIcon name="search" :size="56" /></div>
     <div class="nf-code">404</div>
     <div class="nf-msg">页面走丢了，可能是链接已失效或地址输错了</div>
     <div class="nf-actions">
@@ -25,9 +26,9 @@ function goBack() {
 .nf {
   min-height: 100vh; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 14px;
-  background: #f4f7f4;
+  background: var(--brand-bg);
 }
-.nf-icon { font-size: 64px; }
+.nf-icon { color: var(--brand); display: flex; }
 .nf-code { font-size: 56px; font-weight: 800; color: #2e7d32; line-height: 1; }
 .nf-msg { color: #7d8f81; margin-bottom: 8px; }
 .nf-actions { display: flex; gap: 12px; }

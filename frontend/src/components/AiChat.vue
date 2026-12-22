@@ -2,7 +2,7 @@
   <div class="ai-chat">
     <!-- 浮窗按钮 -->
     <div v-if="!open" class="ai-fab" @click="open = true">
-      <span class="ai-fab-icon">🤖</span>
+      <span class="ai-fab-icon"><AppIcon name="chat" :size="18" /></span>
       <span class="ai-fab-text">AI 问答</span>
     </div>
 
@@ -10,10 +10,10 @@
     <transition name="ai-pop">
       <div v-if="open" class="ai-panel">
         <div class="ai-head">
-          <span>🛡️ 消费助手问答</span>
+          <span>消费助手问答</span>
           <div class="ai-head-btns">
-            <button class="ai-head-btn" title="清空对话" @click="clearChat" v-if="messages.length">🗑️</button>
-            <button class="ai-head-btn" title="关闭" @click="open = false">✕</button>
+            <button class="ai-head-btn" title="清空对话" @click="clearChat" v-if="messages.length"><AppIcon name="delete" :size="14" /></button>
+            <button class="ai-head-btn" title="关闭" @click="open = false"><AppIcon name="close" :size="14" /></button>
           </div>
         </div>
         <div class="ai-body" ref="bodyEl">
@@ -25,12 +25,12 @@
               <!-- 本轮调用的工具徽章 -->
               <div v-if="m.tools && m.tools.length" class="ai-tools">
                 <span v-for="(t, ti) in m.tools" :key="ti" class="ai-tool-chip" :title="t.summary">
-                  🔧 {{ t.label }}
+                  <AppIcon name="tools" :size="11" /> {{ t.label }}
                 </span>
               </div>
               <!-- 答案依据：让回答可核验 -->
               <div v-if="m.sources && m.sources.length" class="ai-sources">
-                <div class="ai-sources-title">📎 答案依据</div>
+                <div class="ai-sources-title"><AppIcon name="postcard" :size="12" /> 答案依据</div>
                 <div v-for="(s, si) in m.sources" :key="si" class="ai-source-item">
                   <span class="ai-source-type">{{ sourceTypeMap[s.type] || '资料' }}</span>
                   <span class="ai-source-label">{{ s.label }}</span>
@@ -49,7 +49,7 @@
             <div class="ai-bubble typing">
               <div v-if="!steps.length">正在思考…</div>
               <div v-for="(s, si) in steps" :key="si" class="ai-step">
-                <span class="ai-step-dot">✓</span>{{ s.summary }}
+                <span class="ai-step-dot"><AppIcon name="check" :size="12" /></span>{{ s.summary }}
               </div>
             </div>
           </div>
@@ -57,14 +57,14 @@
         <!-- 待发送图片预览 -->
         <div v-if="imagePending" class="ai-img-preview">
           <img :src="imagePending" />
-          <el-button text circle size="small" class="ai-img-remove" @click="imagePending = ''">✕</el-button>
+          <el-button text circle size="small" class="ai-img-remove" @click="imagePending = ''"><AppIcon name="close" :size="14" /></el-button>
         </div>
         <div class="ai-input">
           <input ref="fileEl" type="file" accept="image/*" class="ai-file" @change="onPickImage" />
-          <button class="ai-cam" title="上传照片提问" @click="fileEl && fileEl.click()" :disabled="loading">📷</button>
+          <button class="ai-cam" title="上传照片提问" @click="fileEl && fileEl.click()" :disabled="loading"><AppIcon name="camera" :size="16" /></button>
           <button v-if="speechSupported" class="ai-cam ai-mic" :class="{ on: listening }"
                   :title="listening ? '正在收音，点击结束' : '语音提问'" @click="onMic" :disabled="loading">
-            {{ listening ? '⏹' : '🎤' }}
+            <AppIcon :name="listening ? 'close' : 'mic'" :size="16" />
           </button>
           <el-input v-model="input" :placeholder="listening ? '正在听…请说话' : '输入问题，回车发送'" :disabled="loading"
                     @keyup.enter="send" clearable />
@@ -84,6 +84,7 @@
 import { computed, nextTick, ref } from 'vue'
 import http from '../api/http'
 import { useSpeechInput } from '../composables/useSpeechInput'
+import AppIcon from './AppIcon.vue'
 
 interface ToolBadge {
   label: string
@@ -460,7 +461,7 @@ export async function chatStream(
   transition: transform .2s;
 }
 .ai-fab:hover { transform: translateY(-2px); }
-.ai-fab-icon { font-size: 18px; }
+.ai-fab-icon { display: inline-flex; align-items: center; }
 .ai-panel {
   width: 340px; max-width: calc(100vw - 36px); height: 480px;
   background: #fff; border-radius: 14px; overflow: hidden;
@@ -496,11 +497,12 @@ export async function chatStream(
 .ai-msg-img { width: 140px; border-radius: 8px; margin-bottom: 6px; display: block; cursor: zoom-in; }
 .ai-tools { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
 .ai-tool-chip {
-  font-size: 11px; color: #1b5e20; background: #e8f5e9;
-  border: 1px solid #c8e6c9; border-radius: 10px; padding: 1px 8px;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: #1b5e20; background: #f3ecd9;
+  border: 1px solid #e6d8b4; border-radius: 10px; padding: 1px 8px;
 }
 .ai-step { display: flex; align-items: flex-start; gap: 4px; color: #4a674e; }
-.ai-step-dot { color: #2e7d32; font-weight: 700; }
+.ai-step-dot { display: inline-flex; align-items: center; color: #2e7d32; font-weight: 700; }
 /* AI 思考阶段条：让"AI 在做什么"可见 */
 .ai-phase-bar {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
@@ -525,7 +527,7 @@ export async function chatStream(
   50% { box-shadow: 0 0 0 4px rgba(46, 125, 50, 0); }
 }
 .ai-sources { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #dcecdc; }
-.ai-sources-title { font-size: 11px; color: #7d8f81; margin-bottom: 4px; }
+.ai-sources-title { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #7d8f81; margin-bottom: 4px; }
 .ai-source-item { font-size: 11px; color: #4a674e; line-height: 1.6; }
 .ai-source-type {
   background: #eef5ee; border: 1px solid #d5e8d6; color: #1b5e20;
@@ -544,8 +546,9 @@ export async function chatStream(
 .ai-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #eee; }
 .ai-file { display: none; }
 .ai-cam {
+  display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid #dcdfe6; background: #fff; border-radius: 6px;
-  font-size: 16px; cursor: pointer; padding: 0 10px;
+  cursor: pointer; padding: 0 10px;
 }
 .ai-cam:disabled { opacity: .5; cursor: not-allowed; }
 /* 收音中：红色描边 + 呼吸动画，明确告知正在采集语音 */

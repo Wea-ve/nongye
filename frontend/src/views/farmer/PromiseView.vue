@@ -31,7 +31,7 @@ type="info" :closable="false" show-icon style="margin-bottom: 14px"
       <el-empty v-if="!loading && !promises.length" description="还没有设置承诺，建议至少设置一条新鲜承诺" :image-size="80" />
     </el-card>
 
-    <el-dialog v-model="addVisible" title="新增信任承诺" width="500px">
+    <el-dialog v-model="addVisible" title="新增信任承诺" width="90%" :style="{ maxWidth: '500px' }">
       <el-form label-width="90px">
         <el-form-item label="批次" required>
           <el-select

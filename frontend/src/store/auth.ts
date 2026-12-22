@@ -32,9 +32,9 @@ export const auth = reactive<AuthState>({
 })
 
 export const roleMap: Record<Role, RoleInfo> = {
-  farmer: { name: '农户', icon: '🧑‍🌾', home: '/farmer/dashboard' },
-  dealer: { name: '经销商', icon: '🚚', home: '/dealer/dashboard' },
-  admin: { name: '管理员', icon: '🛡️', home: '/admin/dashboard' }
+  farmer: { name: '农户', icon: 'farmer', home: '/farmer/dashboard' },
+  dealer: { name: '经销商', icon: 'dealer', home: '/dealer/dashboard' },
+  admin: { name: '管理员', icon: 'users', home: '/admin/dashboard' }
 }
 
 export async function fetchMe(force = false): Promise<AuthUser | null> {

@@ -5,7 +5,7 @@
     <el-card shadow="never">
       <div class="toolbar">
         <el-input v-model="traceCode" placeholder="输入溯源码" clearable style="width: 280px" @keyup.enter="query">
-          <template #prefix>🔍</template>
+          <template #prefix><AppIcon name="search" :size="15" /></template>
         </el-input>
         <el-button type="primary" @click="query">查询</el-button>
         <el-button v-if="batch" @click="openPublic">打开消费者页面</el-button>
@@ -60,6 +60,7 @@ v-else type="error" :closable="false" show-icon
 import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '../../api/http'
+import AppIcon from '../../components/AppIcon.vue'
 import { batchStatusMap, fmtDate } from '../../utils'
 import type { AdminTraceData, CropBatch } from '../../types'
 
@@ -98,7 +99,7 @@ async function backfill(): Promise<void> {
 .chain-nodes { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
 .chain-chip {
   font-family: Consolas, monospace; font-size: 12px; padding: 3px 8px;
-  border-radius: 6px; border: 1px solid #cfe8d6; background: #f3fbf5; color: #2e9e5b;
+  border-radius: 6px; border: 1px solid #d9e6d2; background: #f3ecd9; color: #2e9e5b;
 }
 .chain-chip.bad { border-color: #f0c2c2; background: #fdf3f3; color: #e04f4f; }
 .chain-tip { margin-top: 10px; color: #8a9a8f; font-size: 12.5px; line-height: 1.7; }

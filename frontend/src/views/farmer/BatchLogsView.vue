@@ -14,7 +14,7 @@
     </el-card>
 
     <el-card shadow="never">
-      <template #header>📓 记录时间线</template>
+      <template #header><AppIcon name="notebook" :size="15" /> 记录时间线</template>
       <el-timeline v-if="logs.length">
         <el-timeline-item
 v-for="l in logs" :key="l.id" :timestamp="fmtDate(l.logDate)"
@@ -32,7 +32,7 @@ size="small" :color="logTypeMap[l.logType]?.color" effect="dark"
       <el-empty v-else description="暂无农事记录，点击右上角添加" />
     </el-card>
 
-    <el-dialog v-model="addVisible" title="添加农事记录" width="460px">
+    <el-dialog v-model="addVisible" title="添加农事记录" width="90%" :style="{ maxWidth: '460px' }">
       <el-form label-width="80px">
         <el-form-item label="类型" required>
           <el-select v-model="addForm.logType" style="width: 100%">
@@ -61,6 +61,7 @@ import { ElMessage } from 'element-plus'
 import http from '../../api/http'
 import { fmtDate, logTypeMap } from '../../utils'
 import type { BatchLogsData, CropBatch, FarmingLog } from '../../types'
+import AppIcon from '../../components/AppIcon.vue'
 
 const route = useRoute()
 const batchId = route.params.id

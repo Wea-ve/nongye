@@ -5,26 +5,26 @@
     </div>
 
     <div class="stat-grid">
-      <StatCard :value="d.totalBatches" label="总批次" icon="🌾" />
-      <StatCard :value="d.plantingCount" label="种植中" icon="🌱" color="linear-gradient(135deg, #ffb300, #fb8c00)" />
-      <StatCard :value="d.harvestedCount" label="已采收" icon="✅" color="linear-gradient(135deg, #1e88e5, #1565c0)" />
-      <StatCard :value="d.reportCount" label="检测报告" icon="📋" color="linear-gradient(135deg, #8e24aa, #6a1b9a)" />
+      <StatCard :value="d.totalBatches" label="总批次" icon="crop" />
+      <StatCard :value="d.plantingCount" label="种植中" icon="sprout" color="linear-gradient(135deg, #ffb300, #fb8c00)" />
+      <StatCard :value="d.harvestedCount" label="已采收" icon="check" color="linear-gradient(135deg, #1e88e5, #1565c0)" />
+      <StatCard :value="d.reportCount" label="检测报告" icon="doc" color="linear-gradient(135deg, #8e24aa, #6a1b9a)" />
     </div>
 
     <el-card shadow="never" class="trust-card">
-      <template #header>🛡️ 信任经营（消费者侧真实反馈）</template>
+      <template #header><AppIcon name="medal" :size="15" /> 信任经营（消费者侧真实反馈）</template>
       <div class="stat-grid">
         <StatCard
-:value="d.followers || 0" label="信任者数（关注我）" icon="👥"
+:value="d.followers || 0" label="信任者数（关注我）" icon="users"
                   color="linear-gradient(135deg, #26a69a, #00796b)" />
         <StatCard
-:value="`${d.repurchaseRate || 0}%`" label="复购率（2 次以上订阅）" icon="🔁"
+:value="`${d.repurchaseRate || 0}%`" label="复购率（2 次以上订阅）" icon="refresh"
                   color="linear-gradient(135deg, #42a5f5, #1565c0)" />
         <StatCard
-:value="`${d.avgCloseHours || 0}h`" label="售后闭环时长（首响）" icon="⏱️"
+:value="`${d.avgCloseHours || 0}h`" label="售后闭环时长（首响）" icon="clock"
                   color="linear-gradient(135deg, #ffa726, #ef6c00)" />
         <StatCard
-:value="d.promiseCount || 0" label="已公示信任承诺" icon="🤝"
+:value="d.promiseCount || 0" label="已公示信任承诺" icon="medal"
                   color="linear-gradient(135deg, #66bb6a, #2e7d32)" />
       </div>
       <div class="trust-tip">
@@ -36,7 +36,7 @@
     <el-row :gutter="16" style="margin-top: 16px">
       <el-col :xs="24" :md="14">
         <el-card shadow="never">
-          <template #header>📦 最近批次</template>
+          <template #header><AppIcon name="box" :size="15" /> 最近批次</template>
           <el-table :data="d.recentBatches" size="large">
             <el-table-column prop="batchNo" label="批次号" min-width="160" />
             <el-table-column prop="cropName" label="作物" width="90" />
@@ -53,7 +53,7 @@
       </el-col>
       <el-col :xs="24" :md="10">
         <el-card shadow="never">
-          <template #header>🥬 各作物采收重量（斤）</template>
+          <template #header><AppIcon name="crop" :size="15" /> 各作物采收重量（斤）</template>
           <ChartBox v-if="pieOption" :option="pieOption" height="300px" />
           <el-empty v-else description="暂无采收数据" :image-size="80" />
         </el-card>
@@ -67,6 +67,7 @@ import { computed, onMounted, ref } from 'vue'
 import type { EChartsOption } from 'echarts'
 import http from '../../api/http'
 import StatCard from '../../components/StatCard.vue'
+import AppIcon from '../../components/AppIcon.vue'
 import ChartBox from '../../components/ChartBox.vue'
 import { batchStatusMap, fmtDate } from '../../utils'
 import type { FarmerDashboard } from '../../types'

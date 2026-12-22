@@ -16,7 +16,7 @@
       <el-card
 v-if="home?.tip" shadow="never" class="t-card home-tip"
                @click="onTipClick">
-        <span class="tip-ico">💡</span>
+        <span class="tip-ico"><AppIcon name="star" :size="18" /></span>
         <span class="tip-text">{{ home.tip }}</span>
         <span class="tip-arrow">→</span>
       </el-card>
@@ -25,7 +25,7 @@ v-if="home?.tip" shadow="never" class="t-card home-tip"
       <el-card v-if="discover.length" shadow="never" class="t-card disc-card">
         <template #header>
           <div class="disc-head">
-            <span>🌱 发现好农货</span>
+            <span><AppIcon name="sprout" :size="15" /> 发现好农货</span>
             <span class="disc-sub">点进去可关注农场、加入常购、问 AI</span>
           </div>
         </template>
@@ -48,7 +48,7 @@ v-if="home?.tip" shadow="never" class="t-card home-tip"
 
       <!-- 我的信任清单 -->
       <el-card shadow="never" class="t-card">
-        <template #header>🌾 我的信任清单</template>
+        <template #header><AppIcon name="grape" :size="15" /> 我的信任清单</template>
         <div v-if="home?.follows?.length" class="follow-list">
           <div
 v-for="(f, i) in home.follows" :key="i" class="follow-item"
@@ -57,16 +57,16 @@ v-for="(f, i) in home.follows" :key="i" class="follow-item"
               <span class="follow-target">你关注 {{ f.targetName }}</span>
               <span class="follow-meta">· {{ f.days }} 天 · 买过 {{ f.buyCount || 0 }} 次</span>
             </div>
-            <el-tag v-if="f.notifyEnabled" size="small" effect="dark" type="success" style="border:none">🔔 提醒中</el-tag>
+            <el-tag v-if="f.notifyEnabled" size="small" effect="dark" type="success" style="border:none"><AppIcon name="bell" :size="12" /> 提醒中</el-tag>
             <span v-if="f.traceCode" class="follow-go">溯源 →</span>
           </div>
         </div>
-        <el-empty v-else description="还没关注任何农场" :image-size="60" />
+        <EmptyState description="还没关注任何农场" />
       </el-card>
 
       <!-- 正在长的 -->
       <el-card shadow="never" class="t-card">
-        <template #header>🌱 正在长的</template>
+        <template #header><AppIcon name="sprout" :size="15" /> 正在长的</template>
         <div v-if="home?.growing?.length" class="growing-list">
           <div v-for="(g, i) in home.growing" :key="i" class="growing-item">
             <div class="growing-row">
@@ -77,7 +77,7 @@ v-for="(f, i) in home.follows" :key="i" class="follow-item"
               <div class="growing-right">
                 <span v-if="g.expectDate" class="growing-date">预计 {{ g.expectDate }}</span>
                 <el-switch
-v-model="g.notifyEnabled" size="small" active-text="🔔 上市提醒我"
+v-model="g.notifyEnabled" size="small" active-text="上市提醒我"
                            @change="toggleNotify(g)" />
               </div>
             </div>
@@ -85,7 +85,7 @@ v-model="g.notifyEnabled" size="small" active-text="🔔 上市提醒我"
             <div v-if="g.promises?.length" class="promise-row">
               <el-tooltip v-for="(p, pi) in g.promises" :key="pi" :content="p.remark || '暂无判定依据'" placement="top">
                 <el-tag size="small" effect="plain" class="promise-tag" :type="promiseTagType(p.status)">
-                  {{ promiseIcon(p.status) }} {{ p.typeText || '承诺' }}<template v-if="p.value"> · {{ p.value }}</template>
+                  <AppIcon :name="promiseIcon(p.status)" :size="12" /> {{ p.typeText || '承诺' }}<template v-if="p.value"> · {{ p.value }}</template>
                   · {{ p.statusText || '待验证' }}
                 </el-tag>
               </el-tooltip>
@@ -93,17 +93,17 @@ v-model="g.notifyEnabled" size="small" active-text="🔔 上市提醒我"
             </div>
           </div>
         </div>
-        <el-empty v-else description="暂无正在生长的批次" :image-size="60" />
+        <EmptyState description="暂无正在生长的批次" />
       </el-card>
 
       <!-- 待办 -->
       <el-card shadow="never" class="t-card">
-        <template #header>📋 待办</template>
+        <template #header><AppIcon name="list" :size="15" /> 待办</template>
         <div v-if="home?.todos?.length" class="todo-list">
           <div v-for="(t, i) in home.todos" :key="i" class="todo-item" :class="{ overdue: t.type === 'complaint' && isComplaintOverdue(t) }">
             <div class="todo-main">
               <el-tag size="small" effect="plain" :type="t.type === 'subscribe' ? 'success' : 'warning'">
-                {{ t.type === 'subscribe' ? '🛒 该买了' : '📢 售后' }}
+                {{ t.type === 'subscribe' ? '该买了' : '售后' }}
               </el-tag>
               <span class="todo-text">{{ t.text }}</span>
             </div>
@@ -121,12 +121,12 @@ v-model="g.notifyEnabled" size="small" active-text="🔔 上市提醒我"
             </div>
           </div>
         </div>
-        <el-empty v-else description="太棒了，暂无待办" :image-size="60" />
+        <EmptyState description="太棒了，暂无待办" />
       </el-card>
 
       <!-- 助手推荐：一键进入 -->
       <el-card shadow="never" class="t-card home-assistant-cta" @click="$router.push('/assistant')">
-        <div class="ha-icon">🤖</div>
+        <div class="ha-icon"><AppIcon name="chat" :size="26" /></div>
         <div class="ha-body">
           <div class="ha-title">有问题？问我的消费助手</div>
           <div class="ha-desc">怎么存 · 什么时候再买 · 上次那个菜怎么样</div>
@@ -136,7 +136,7 @@ v-model="g.notifyEnabled" size="small" active-text="🔔 上市提醒我"
 
       <!-- 未登录态：手机号登录 -->
       <el-card v-if="!consumer.profile" shadow="never" class="t-card home-login">
-        <template #header>🔑 用手机号登录查看更多</template>
+        <template #header><AppIcon name="lock" :size="15" /> 用手机号登录查看更多</template>
         <el-form label-width="80px">
           <el-form-item label="手机号" required>
             <el-input v-model="loginForm.phone" placeholder="11 位手机号" clearable maxlength="11" />
@@ -157,7 +157,7 @@ v-model="g.notifyEnabled" size="small" active-text="🔔 上市提醒我"
     </div>
 
     <!-- 注册成为信任者 -->
-    <el-dialog v-model="registerVisible" title="注册成为信任者" width="420px" append-to-body>
+    <el-dialog v-model="registerVisible" title="注册成为信任者" width="90%" :style="{ maxWidth: '420px' }" append-to-body>
       <el-form label-width="72px">
         <el-form-item label="手机号" required>
           <el-input v-model="regForm.phone" placeholder="11 位手机号" clearable maxlength="11" />
@@ -181,6 +181,8 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import http, { type ApiError } from '../../api/http'
 import { consumer, fetchConsumerMe, consumerLogin, consumerRegister, consumerLogout } from '../../store/auth'
+import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 
 const router = useRouter()
 const loading = ref<boolean>(false)
@@ -304,9 +306,9 @@ function promiseTagType(status?: string): 'success' | 'danger' | 'info' {
 }
 
 function promiseIcon(status?: string): string {
-  if (status === 'FULFILLED') return '✅'
-  if (status === 'FAILED') return '⚠️'
-  return '⏳'
+  if (status === 'FULFILLED') return 'check'
+  if (status === 'FAILED') return 'warning'
+  return 'clock'
 }
 
 /** 跳转溯源页查看完整承诺与兑现判定依据 */
@@ -413,7 +415,7 @@ onMounted(async () => {
 
 <style scoped>
 /* 复用 consumer 公共样式 */
-.trace-page { min-height: 100vh; background: #f4f7f4; }
+.trace-page { min-height: 100vh; background: var(--brand-bg); }
 .t-nav {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 20px; background: #fff;
@@ -432,11 +434,11 @@ onMounted(async () => {
 /* Tip 横条 */
 .home-tip {
   display: flex; align-items: center; gap: 10px; cursor: pointer;
-  background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+  background: linear-gradient(135deg, #f3ecd9, #fbf8ee);
   transition: transform .15s;
 }
 .home-tip:hover { transform: translateY(-1px); }
-.tip-ico { font-size: 20px; }
+.tip-ico { display: inline-flex; align-items: center; color: #d99a2b; }
 .tip-text { flex: 1; color: #2e7d32; font-size: 14px; }
 .tip-arrow { color: #2e7d32; font-weight: 700; font-size: 16px; }
 
@@ -446,10 +448,10 @@ onMounted(async () => {
 .disc-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .disc-item {
   border: 1px solid #e8f1e8; border-radius: 10px; padding: 12px;
-  background: #f7faf7; cursor: pointer; transition: all .15s;
+  background: #fbf8ee; cursor: pointer; transition: all .15s;
   display: flex; flex-direction: column; gap: 6px;
 }
-.disc-item:hover { background: #eef6ee; border-color: #c8e6c9; transform: translateY(-1px); }
+.disc-item:hover { background: #f3ecd9; border-color: #e6d8b4; transform: translateY(-1px); }
 .disc-crop { font-size: 15px; font-weight: 700; color: #23422a; }
 .disc-variety { font-size: 12px; color: #8a9a8e; font-weight: 400; margin-left: 6px; }
 .disc-farmer { font-size: 12.5px; color: #4b5f51; }
@@ -463,13 +465,13 @@ onMounted(async () => {
 .follow-list { display: flex; flex-direction: column; gap: 10px; }
 .follow-item {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 12px; background: #f7faf7;
+  padding: 10px 12px; background: #fbf8ee;
   border-radius: 8px; border: 1px solid #e8f1e8;
 }
 .follow-target { font-weight: 600; color: #23422a; }
 .follow-meta { color: #8a9a8e; font-size: 12.5px; }
 .follow-link { cursor: pointer; transition: all .15s; }
-.follow-link:hover { background: #eef6ee; border-color: #c8e6c9; }
+.follow-link:hover { background: #f3ecd9; border-color: #e6d8b4; }
 .follow-go { font-size: 12px; color: #2e7d32; margin-left: 8px; }
 .follow-link:hover .follow-go { text-decoration: underline; }
 
@@ -477,7 +479,7 @@ onMounted(async () => {
 .growing-list { display: flex; flex-direction: column; gap: 10px; }
 .growing-item {
   display: flex; flex-direction: column; align-items: stretch;
-  padding: 10px 12px; background: #f7faf7;
+  padding: 10px 12px; background: #fbf8ee;
   border-radius: 8px; border: 1px solid #e8f1e8; gap: 8px;
 }
 .growing-row {
@@ -492,21 +494,21 @@ onMounted(async () => {
 .growing-crop { font-weight: 600; color: #23422a; font-size: 14px; }
 .growing-meta { color: #8a9a8e; font-size: 12.5px; margin-left: 8px; }
 .growing-right { display: flex; align-items: center; gap: 10px; }
-.growing-date { font-size: 12px; color: #4a674e; background: #e8f5e9; border-radius: 4px; padding: 1px 6px; }
+.growing-date { font-size: 12px; color: #4a674e; background: #f3ecd9; border-radius: 4px; padding: 1px 6px; }
 
 /* Todo */
 .todo-list { display: flex; flex-direction: column; gap: 10px; }
 .todo-item {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 12px; background: #f7faf7;
+  padding: 10px 12px; background: #fbf8ee;
   border-radius: 8px; border: 1px solid #e8f1e8; flex-wrap: wrap; gap: 8px;
 }
 .todo-item.overdue { background: #fef0f0; border-color: #fde2e2; }
 .todo-main { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 160px; }
 .todo-text { color: #23422a; font-size: 14px; }
 .todo-right { display: flex; align-items: center; gap: 10px; }
-.todo-date { font-size: 12px; color: #4a674e; background: #e8f5e9; border-radius: 4px; padding: 1px 6px; }
-.todo-sla { font-size: 12px; color: #6d7f70; background: #f4f7f4; border-radius: 4px; padding: 1px 6px; }
+.todo-date { font-size: 12px; color: #4a674e; background: #f3ecd9; border-radius: 4px; padding: 1px 6px; }
+.todo-sla { font-size: 12px; color: #6d7f70; background: var(--brand-bg); border-radius: 4px; padding: 1px 6px; }
 .sla-over { color: #c0392b; background: #fde2e2; font-weight: 600; }
 
 /* 助手 CTA */
@@ -517,7 +519,7 @@ onMounted(async () => {
   transition: transform .15s;
 }
 .home-assistant-cta:hover { transform: translateY(-1px); }
-.ha-icon { font-size: 32px; }
+.ha-icon { display: inline-flex; align-items: center; color: #2e7d32; }
 .ha-body { flex: 1; }
 .ha-title { font-size: 15px; font-weight: 600; }
 .ha-desc { font-size: 12px; opacity: .85; margin-top: 2px; }

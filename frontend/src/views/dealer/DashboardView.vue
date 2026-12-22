@@ -3,10 +3,10 @@
     <div class="page-head"><div class="page-title">经销商工作台</div></div>
 
     <div class="stat-grid">
-      <StatCard :value="d.availableCount" label="可入库批次" icon="📥" />
-      <StatCard :value="d.inboundCount" label="累计入库" icon="📦" color="linear-gradient(135deg, #1e88e5, #1565c0)" />
-      <StatCard :value="d.outboundCount" label="累计出库" icon="📤" color="linear-gradient(135deg, #fb8c00, #ef6c00)" />
-      <StatCard :value="d.involvedCount" label="经手批次" icon="🚚" color="linear-gradient(135deg, #8e24aa, #6a1b9a)" />
+      <StatCard :value="d.availableCount" label="可入库批次" icon="inbox" />
+      <StatCard :value="d.inboundCount" label="累计入库" icon="box" color="linear-gradient(135deg, #1e88e5, #1565c0)" />
+      <StatCard :value="d.outboundCount" label="累计出库" icon="outbox" color="linear-gradient(135deg, #fb8c00, #ef6c00)" />
+      <StatCard :value="d.involvedCount" label="经手批次" icon="dealer" color="linear-gradient(135deg, #8e24aa, #6a1b9a)" />
     </div>
 
     <el-alert
@@ -18,7 +18,7 @@ v-else type="success" show-icon :closable="false" style="margin-top: 16px"
               title="周转正常：无超 48 小时未出库的批次" />
 
     <el-card shadow="never" style="margin-top: 16px">
-      <template #header>📌 平台约束（出库前请确认）</template>
+      <template #header><AppIcon name="warning" :size="15" /> 平台约束（出库前请确认）</template>
       <div class="rule-list">
         <div class="rule-item">1. 只有已完成入库的批次才能出库；</div>
         <div class="rule-item">2. 出库数量不得超过该批次在本店的剩余库存；</div>
@@ -30,7 +30,7 @@ v-else type="success" show-icon :closable="false" style="margin-top: 16px"
     <el-card shadow="never" style="margin-top: 16px">
       <template #header>
         <div style="display: flex; justify-content: space-between; align-items: center">
-          <span>🥬 待入库批次（已采收）</span>
+          <span><AppIcon name="crop" :size="15" /> 待入库批次（已采收）</span>
           <el-button size="small" type="primary" @click="$router.push('/dealer/inbound')">去入库</el-button>
         </div>
       </template>
@@ -53,6 +53,7 @@ v-else type="success" show-icon :closable="false" style="margin-top: 16px"
 import { onMounted, ref } from 'vue'
 import http from '../../api/http'
 import StatCard from '../../components/StatCard.vue'
+import AppIcon from '../../components/AppIcon.vue'
 import { fmtDate } from '../../utils'
 import type { DealerDashboard } from '../../types'
 

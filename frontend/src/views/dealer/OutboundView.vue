@@ -31,7 +31,7 @@ type="info" :closable="false" style="margin-bottom: 12px"
       </el-table>
     </el-card>
 
-    <el-dialog v-model="visible" title="发货出库" width="460px">
+    <el-dialog v-model="visible" title="发货出库" width="90%" :style="{ maxWidth: '460px' }">
       <el-alert
 type="info" :closable="false" style="margin-bottom: 14px"
                 :title="`批次：${row?.batchNo} · ${row?.cropName}`" />
