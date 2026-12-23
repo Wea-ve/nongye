@@ -59,9 +59,7 @@
     </section>
 
     <section class="cd-body" v-loading="loading">
-      <div v-if="!list.length" class="cd-empty">
-        {{ all.length ? '没有匹配的溯源码，换个关键词试试' : '暂无溯源码，请先在农户端建档批次' }}
-      </div>
+      <EmptyState v-if="!list.length" :description="all.length ? '没有匹配的溯源码，换个关键词试试' : '批次建档后会自动生成溯源码，可扫码或输入溯源码查询'" :title="all.length ? '未找到匹配溯源码' : '暂无溯源码'" icon="bookmark" large />
       <div class="cd-grid">
         <article v-for="b in list" :key="b.traceCode" class="cd-card">
           <div class="cd-qr" @click="open(b)">
@@ -97,6 +95,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import http from '../../api/http'
 import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 
 interface CodeItem {
   traceCode: string
@@ -277,7 +276,6 @@ onMounted(async () => {
 .cd-meta > span:nth-child(2) { flex: 0 0 auto; }
 .cd-actions { margin-top: 10px; display: flex; gap: 8px; }
 
-.cd-empty { padding: 60px 0; text-align: center; color: #9aab9d; font-size: 14px; }
 .cd-foot { padding: 0 32px 40px; text-align: center; font-size: 12px; color: #a3b3a6; }
 
 @media (max-width: 768px) {

@@ -24,7 +24,7 @@ type="info" :closable="false" style="margin-bottom: 14px"
         </el-card>
       </el-col>
     </el-row>
-    <el-empty v-if="!withTrace.length" description="暂无溯源码，先在批次管理中完成采收登记" />
+    <EmptyState v-if="!withTrace.length" description="先在批次管理中完成采收登记，系统会自动生成溯源码" title="暂无溯源码" icon="bookmark" />
   </div>
 </template>
 
@@ -33,6 +33,7 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '../../api/http'
 import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 import type { CropBatch, TraceCodesData } from '../../types'
 
 const baseUrl = ref<string>('')

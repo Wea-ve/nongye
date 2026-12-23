@@ -24,8 +24,21 @@
         <el-descriptions-item label="采收日期">{{ fmtDate(batch.actualHarvestDate) }}</el-descriptions-item>
         <el-descriptions-item label="采收重量">{{ batch.harvestWeight ? batch.harvestWeight + ' 斤' : '-' }}</el-descriptions-item>
       </el-descriptions>
-      <el-empty v-else-if="searched" description="未找到该批次，请核对溯源码" />
-      <el-empty v-else description="输入溯源码查询批次信息" />
+
+      <!-- 空态插画：作物剪影 + 浮动徽章，替代默认纸箱，充实留白 -->
+      <div v-else class="trace-empty">
+        <svg class="empty-silhouette" viewBox="0 0 200 130" aria-hidden="true">
+          <g fill="rgba(46, 125, 50, .10)">
+            <path d="M34 122 V66 M34 82 Q22 74 18 62 Q30 64 34 74 Q38 64 50 62 Q46 74 34 82Z" />
+            <path d="M74 122 V52 M74 70 Q60 60 56 46 Q70 50 74 62 Q78 50 92 46 Q88 60 74 70Z" />
+            <path d="M114 122 V74 M114 88 Q104 82 100 70 Q112 72 114 82 Q116 72 128 70 Q124 82 114 88Z" />
+            <path d="M154 122 V60 M154 78 Q142 70 138 56 Q152 60 154 72 Q156 60 170 56 Q166 70 154 78Z" />
+          </g>
+        </svg>
+        <div class="empty-badge"><AppIcon name="search" :size="26" /></div>
+        <p class="empty-title">输入溯源码查询批次信息</p>
+        <p class="empty-sub">种植、农事、检测与流转记录一链可溯，扫码或输入溯源码即可查看</p>
+      </div>
 
       <!-- 哈希链校验（防篡改） -->
       <div v-if="batch && result.chain" class="chain-box">
@@ -103,4 +116,16 @@ async function backfill(): Promise<void> {
 }
 .chain-chip.bad { border-color: #f0c2c2; background: #fdf3f3; color: #e04f4f; }
 .chain-tip { margin-top: 10px; color: #8a9a8f; font-size: 12.5px; line-height: 1.7; }
+
+/* 空态插画 */
+.trace-empty { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 16px 48px; }
+.empty-silhouette { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 220px; height: 130px; opacity: .8; pointer-events: none; }
+.empty-badge {
+  position: relative; z-index: 1; width: 64px; height: 64px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: #2e7d32;
+  background: linear-gradient(135deg, #eaf4e6, #f3ecd9); border: 1px solid #d9e6d2;
+  box-shadow: 0 6px 18px rgba(46, 125, 50, .14); margin-bottom: 16px;
+}
+.empty-title { margin: 0; font-size: 15px; font-weight: 600; color: #33493a; }
+.empty-sub { margin: 8px 0 0; font-size: 12.5px; color: #8a9a8f; }
 </style>

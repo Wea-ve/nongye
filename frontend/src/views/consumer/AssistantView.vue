@@ -78,6 +78,7 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
           <div class="chat-body" ref="bodyEl">
             <!-- 开场白 -->
             <div class="chat-msg bot" v-if="!messages.length">
+              <AssistantMascot :state="mascotState" class="chat-mascot" />
               <div class="chat-bubble">
                 {{ greeting }}
               </div>
@@ -94,14 +95,19 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
                     <AppIcon name="tools" :size="11" /> {{ t.label }}
                   </span>
                 </div>
-                <!-- 答案依据 -->
+                <!-- 答案依据：可跳转批次渲染成卡片 -->
                 <div v-if="m.sources && m.sources.length" class="chat-sources">
                   <div class="chat-sources-title"><AppIcon name="postcard" :size="12" /> 答案依据</div>
-                  <div v-for="(s, si) in m.sources" :key="si" class="chat-source-item">
+                  <button
+                    v-for="(s, si) in m.sources" :key="si"
+                    class="chat-source-card" :class="{ clickable: s.traceCode }"
+                    :disabled="!s.traceCode"
+                    @click="openTraceByCode(s.traceCode)">
                     <span class="chat-source-type">{{ sourceTypeMap[s.type] || '资料' }}</span>
                     <span class="chat-source-label">{{ s.label }}</span>
                     <span v-if="s.detail" class="chat-source-detail">{{ s.detail }}</span>
-                  </div>
+                    <span v-if="s.traceCode" class="chat-source-go">溯源 →</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -114,6 +120,7 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
               </span>
             </div>
             <div v-if="loading && !hasStreaming" class="chat-msg bot">
+              <AssistantMascot :state="mascotState" class="chat-mascot" />
               <div class="chat-bubble chat-thinking">
                 <div v-if="!steps.length">正在思考…</div>
                 <div v-for="(s, si) in steps" :key="si" class="chat-step">
@@ -133,7 +140,7 @@ v-for="(s, i) in subscriptions" :key="i" class="sub-item"
             <el-tooltip content="拍照或上传图片，AI 先识别再结合批次数据回答" placement="top">
               <el-button class="img-btn" size="large" :disabled="loading" @click="fileEl?.click()"><AppIcon name="camera" :size="16" /></el-button>
             </el-tooltip>
-            <el-tooltip v-if="speechSupported" :content="listening ? '正在收音，点击结束' : '语音提问'" placement="top">
+            <el-tooltip v-if="speechSupported" :content="listening ? '正在收音，点击结束' : '语音输入（浏览器本地识别，转成文字后提交）'" placement="top">
               <el-button class="img-btn mic-btn" :class="{ on: listening }" size="large"
                          :disabled="loading" @click="onMic"><AppIcon :name="listening ? 'close' : 'mic'" :size="16" /></el-button>
             </el-tooltip>
@@ -159,6 +166,7 @@ import { chatStream, sourceTypeMap, type ChatMessage, type ChatPayload, type Str
 import { useSpeechInput } from '../../composables/useSpeechInput'
 import AppIcon from '../../components/AppIcon.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import AssistantMascot from '../../components/AssistantMascot.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -180,6 +188,17 @@ const phase = computed<number>(() => {
   if (steps.value.length) return 1
   return 0
 })
+
+/** 助手形象联动状态：空闲 / 思考 / 调用工具 / 流式输出 */
+const mascotState = computed<'idle' | 'thinking' | 'working' | 'streaming' | 'error'>(() => {
+  if (lastError.value) return 'error'
+  if (!loading.value) return 'idle'
+  if (hasStreaming.value) return 'streaming'
+  if (steps.value.length) return 'working'
+  return 'thinking'
+})
+
+const lastError = ref<boolean>(false)
 
 // ---------- 语音提问：浏览器原生识别，识别结果填入输入框 ----------
 let speechBase = ''
@@ -247,6 +266,11 @@ const events = ref<EventRow[]>([])
 /** 常购清单 → 批次溯源页（可加入常购 / 发起售后） */
 function openTrace(s: SubscriptionRow): void {
   if (s.traceCode) router.push('/trace/' + s.traceCode)
+}
+
+/** 依据卡片 → 批次溯源页 */
+function openTraceByCode(traceCode?: string): void {
+  if (traceCode) router.push('/trace/' + traceCode)
 }
 
 async function loadSide(): Promise<void> {
@@ -340,6 +364,7 @@ async function send(): Promise<void> {
   input.value = ''
   imagePending.value = ''
   loading.value = true
+  lastError.value = false
   steps.value = []
   streamIndex = -1
   scrollBottom()
@@ -379,6 +404,7 @@ async function send(): Promise<void> {
       })
     }
   } catch {
+    lastError.value = true
     if (streamIndex >= 0) {
       messages.value.splice(streamIndex, 1)
       streamIndex = -1
@@ -496,8 +522,9 @@ onMounted(async () => {
   flex: 1; overflow-y: auto; padding: 14px 16px;
   background: #f6f9f6; display: flex; flex-direction: column; gap: 12px;
 }
-.chat-msg { display: flex; }
+.chat-msg { display: flex; align-items: center; gap: 10px; }
 .chat-msg.user { justify-content: flex-end; }
+.chat-mascot { align-self: flex-start; margin-top: 4px; }
 .chat-bubble {
   max-width: 78%; padding: 10px 14px; border-radius: 12px;
   font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word;
@@ -541,15 +568,23 @@ onMounted(async () => {
   border: 1px solid #e6d8b4; border-radius: 10px; padding: 1px 8px;
 }
 /* 依据 */
-.chat-sources { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #dcecdc; }
-.chat-sources-title { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #7d8f81; margin-bottom: 4px; }
-.chat-source-item { font-size: 12px; color: #4a674e; line-height: 1.7; }
+.chat-sources { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #dcecdc; display: flex; flex-direction: column; gap: 6px; }
+.chat-sources-title { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #7d8f81; margin-bottom: 2px; }
+.chat-source-card {
+  display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4a674e;
+  line-height: 1.6; background: transparent; border: none; border-radius: 8px;
+  padding: 6px 8px; text-align: left; width: 100%; font: inherit; cursor: default;
+}
+.chat-source-card.clickable { background: #f4f9f4; border: 1px solid #dcecdc; cursor: pointer; transition: background .15s, border-color .15s; }
+.chat-source-card.clickable:hover { background: #ecf5ec; border-color: #bcd8bf; }
+.chat-source-card:disabled { cursor: default; }
 .chat-source-type {
   background: #eef5ee; border: 1px solid #d5e8d6; color: #1b5e20;
-  border-radius: 4px; padding: 0 4px; margin-right: 4px; font-size: 11px;
+  border-radius: 4px; padding: 0 4px; margin-right: 4px; font-size: 11px; flex-shrink: 0;
 }
 .chat-source-label { font-weight: 600; }
 .chat-source-detail { color: #8a9c8d; margin-left: 4px; }
+.chat-source-go { margin-left: auto; color: #2e7d32; font-size: 11.5px; flex-shrink: 0; }
 
 /* 输入区 */
 .chat-input { display: flex; gap: 10px; padding: 12px 14px; border-top: 1px solid #eee; }

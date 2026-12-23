@@ -33,7 +33,7 @@
                   <span v-if="l.material" style="margin-left: 8px; color: #666">{{ l.material }} {{ l.dosage || '' }}</span>
                 </el-timeline-item>
               </el-timeline>
-              <el-empty v-else description="无农事记录" :image-size="60" />
+              <EmptyState v-else description="暂无农事记录" icon="sprout" />
             </el-card>
           </el-col>
           <el-col :xs="24" :md="12">
@@ -45,13 +45,13 @@
                   <span style="margin-left: 8px; color: #666">{{ r.fromUserName }} → {{ r.toUserName || '-' }}</span>
                 </el-timeline-item>
               </el-timeline>
-              <el-empty v-else description="无流转记录" :image-size="60" />
+              <EmptyState v-else description="暂无流转记录" icon="refresh" />
             </el-card>
           </el-col>
         </el-row>
       </template>
-      <el-empty v-else-if="searched" description="未找到该批次" />
-      <el-empty v-else description="输入溯源码查询批次全链路信息" />
+      <EmptyState v-else-if="searched" description="未找到该批次，请核对溯源码" icon="search" large />
+      <EmptyState v-else description="种植、农事、检测与流转记录一链可溯，扫码或输入溯源码即可查看" title="输入溯源码查询批次全链路信息" icon="search" large />
     </el-card>
   </div>
 </template>
@@ -62,6 +62,7 @@ import http from '../../api/http'
 import { batchStatusMap, fmtDate, fmtTime, logTypeMap, traceTypeMap } from '../../utils'
 import type { DealerTraceData } from '../../types'
 import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 
 const traceCode = ref<string>('')
 const searched = ref<boolean>(false)

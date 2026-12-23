@@ -8,7 +8,16 @@
     </div>
 
     <el-card shadow="never">
-      <el-table :data="d.list" v-loading="loading">
+      <div class="toolbar">
+        <el-input
+v-model="keyword" placeholder="搜索批次号 / 作物 / 农户 / 检测机构" clearable style="width: 280px"
+                  @keyup.enter="onSearch" @clear="onClear">
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
+        <el-button type="primary" @click="onSearch">查询</el-button>
+      </div>
+
+      <el-table :data="filteredList" v-loading="loading">
         <el-table-column prop="reportNo" label="报告编号" min-width="150" />
         <el-table-column prop="batchNo" label="批次号" min-width="170" />
         <el-table-column prop="cropName" label="作物" width="90" />
@@ -29,19 +38,37 @@
           </template>
         </el-table-column>
       </el-table>
+      <EmptyState v-if="!loading && !filteredList.length" :description="applied ? '没有匹配的检测报告，换个关键词试试' : '暂无检测报告'" icon="doc" />
     </el-card>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { Search } from '@element-plus/icons-vue'
 import http from '../../api/http'
 import StatCard from '../../components/StatCard.vue'
+import EmptyState from '../../components/EmptyState.vue'
 import { fmtDate } from '../../utils'
 import type { AdminReportsData } from '../../types'
 
 const d = ref<AdminReportsData>({ list: [], qualifiedCount: 0, unqualifiedCount: 0 })
+const keyword = ref<string>('')
+const applied = ref<string>('')
 const loading = ref<boolean>(false)
+
+const filteredList = computed(() => {
+  const kw = applied.value.trim().toLowerCase()
+  if (!kw) return d.value.list
+  return d.value.list.filter(r =>
+    [r.batchNo, r.cropName, r.farmerName, r.institution, r.reportNo]
+      .filter(Boolean)
+      .some(v => String(v).toLowerCase().includes(kw))
+  )
+})
+
+function onSearch(): void { applied.value = keyword.value }
+function onClear(): void { keyword.value = ''; applied.value = '' }
 
 onMounted(async () => {
   loading.value = true

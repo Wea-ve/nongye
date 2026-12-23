@@ -25,7 +25,7 @@
         </el-table-column>
         <el-table-column prop="remark" label="备注" min-width="140" show-overflow-tooltip />
       </el-table>
-      <el-empty v-if="!loading && !records.length" description="暂无记录，经销商入库/出库您的批次后这里会显示" />
+      <EmptyState v-if="!loading && !records.length" description="经销商入库、出库您的批次后，流转记录会显示在这里" icon="cart" />
     </el-card>
   </div>
 </template>
@@ -34,6 +34,7 @@
 import { onMounted, ref } from 'vue'
 import http from '../../api/http'
 import { fmtTime, traceTypeMap, receiverText } from '../../utils'
+import EmptyState from '../../components/EmptyState.vue'
 import type { TraceRecord } from '../../types'
 
 const records = ref<TraceRecord[]>([])

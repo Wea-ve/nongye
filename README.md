@@ -107,7 +107,7 @@ sql/
 | 单元测试 | **38 个用例全绿**（`mvn test`）：可信指数六种场景、承诺兑现、哈希链篡改检测与补链、RAG 阈值与降级、AI 安全注入/越权、鉴权与二维码 |
 | 代码规范 | ESLint 9（flat config，vue + typescript-eslint）+ Prettier，`npm run lint` 零 error |
 | 持续集成 | GitHub Actions：前端 `npm ci → lint → type-check → build`，后端 `mvn -B test` |
-| 前端性能 | Element Plus 组件与样式**按需引入**，ECharts 仅注册用到的 4 种图表 + 5 个组件（vendor-echarts 1.03MB → 0.54MB） |
+| 前端性能 | Element Plus 组件与样式**按需引入**，ECharts 仅注册用到的 4 种图表 + 5 个组件；第三方按 `vendor-vue / vendor-element / vendor-icons / vendor-echarts` 分包，Tomcat 开启 gzip 响应压缩，构建产物 `static/app/` |
 | AI 可度量 | 18 题回归集：工具命中 **94.4%（17/18）**、RAG 相似度 0.58~0.85、引用合规 100%、零编造标准号（详见 `docs/ai-eval.md`） |
 | MCP 工具 | `mcp/veritrace-mcp-server.cjs` 零依赖实现，`initialize / tools/list / tools/call` 全通，可被任意 MCP Host 直接挂载 |
 | 多模态交互 | 文本 + 图像（视觉模型识别）+ 语音（Web Speech API），三种输入共用同一 Agent 链路 |
@@ -121,7 +121,7 @@ sql/
 - **防篡改演示**：管理端「溯源查询」→ 输入 `TZ26D105481` → 查看「流转记录防篡改校验」面板；改一条 `trace_record` 后再次校验即可看到断点定位
 - **AI 消费助手**：溯源页点击「问 AI 助手」，真实通义千问模型 + RAG 知识库检索，回答内可见工具调用与知识出处
 - 运行环境：阿里云 ECS（中国香港，免备案）/ Nginx 80 → Spring Boot 8081 / MySQL 8.0，systemd 托管
-- 演示数据口径（种子库 `sql/seed_demo.sql` 导入后）：44 个批次、36 个可查溯源码、124 条已上链流转记录、43 份检测报告、7 位农户、226 条农事日志、17 起来源可查的消费投诉（5 起待处理、5 起处理中、7 起已办结）；扫码日志随演示访问持续累积，线上累计次数见管理端扫码统计面板
+- 演示数据口径（种子库 `sql/seed_demo.sql` 导入后）：45 个批次、45 个可查溯源码、84 条流转记录、42 份检测报告、224 条农事日志、126 条知识库、17 起来源可查的消费投诉；扫码日志随演示访问持续累积，线上累计次数见管理端扫码统计面板
 
 ## 快速启动
 
@@ -130,7 +130,7 @@ sql/
 ```bash
 # 建表（14 张，与线上演示库同构）
 mysql -uroot -p123456 < sql/schema.sql
-# 导入演示数据（与线上完全一致：44 批次 / 36 溯源码 / 124 条已上链流转 / 43 份报告 / 126 条知识库 / 17 起投诉）
+# 导入演示数据（与线上完全一致：45 批次 / 45 溯源码 / 84 条流转 / 42 份报告 / 126 条知识库 / 17 起投诉）
 mysql -uroot -p123456 nongyeplus < sql/seed_demo.sql
 ```
 

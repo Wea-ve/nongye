@@ -44,7 +44,7 @@ v-else type="success" show-icon :closable="false" style="margin-top: 16px"
         </el-table-column>
         <el-table-column prop="harvestWeight" label="重量(斤)" width="100" />
       </el-table>
-      <el-empty v-if="!d.available?.length" description="暂无可入库批次" />
+      <EmptyState v-if="!d.available?.length" description="农户采收登记后，待入库批次会显示在这里" icon="inbox" />
     </el-card>
   </div>
 </template>
@@ -54,6 +54,7 @@ import { onMounted, ref } from 'vue'
 import http from '../../api/http'
 import StatCard from '../../components/StatCard.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 import { fmtDate } from '../../utils'
 import type { DealerDashboard } from '../../types'
 

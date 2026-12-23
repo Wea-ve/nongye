@@ -28,7 +28,7 @@ type="info" :closable="false" show-icon style="margin-bottom: 14px"
           </template>
         </el-table-column>
       </el-table>
-      <el-empty v-if="!loading && !promises.length" description="还没有设置承诺，建议至少设置一条新鲜承诺" :image-size="80" />
+      <EmptyState v-if="!loading && !promises.length" description="建议至少设置一条新鲜承诺，向消费者公示品质与售后保障" title="还没有设置承诺" icon="medal" />
     </el-card>
 
     <el-dialog v-model="addVisible" title="新增信任承诺" width="90%" :style="{ maxWidth: '500px' }">
@@ -66,6 +66,7 @@ v-model="form.batchId" style="width: 100%" placeholder="选择要承诺的批次
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import http from '../../api/http'
+import EmptyState from '../../components/EmptyState.vue'
 import type { CropBatch } from '../../types'
 
 interface PromiseTypeOption {

@@ -2,9 +2,7 @@
   <div class="bigscreen">
     <!-- 顶部标题栏 -->
     <header class="bs-header">
-      <div class="hd-side left">
-        <span class="hd-chip">AI WEB 赛道 · 可信溯源决策平台</span>
-      </div>
+      <div class="hd-side left"></div>
       <div class="hd-title">
         <i class="hd-line"></i>
         <h1><img class="hd-logo" src="../../assets/logo-icon.svg" alt="安溯·知源" />安溯·知源 · 全链路数据大屏</h1>
@@ -59,7 +57,7 @@
               <span class="feed-time">{{ fmtTime(s.scanTime) }}</span>
             </div>
           </transition-group>
-          <div v-if="!recentScans.length" class="feed-empty">暂无扫码记录，扫码后实时刷新</div>
+          <EmptyState v-if="!recentScans.length" description="消费者扫码后，这里会实时滚动显示" icon="refresh" />
         </div>
       </div>
     </section>
@@ -73,6 +71,7 @@ import type { EChartsOption } from 'echarts'
 import http from '../../api/http'
 import ChartBox from '../../components/ChartBox.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 import { complaintStatusMap } from '../../utils'
 import type { BigScreenData, ScanLog } from '../../types'
 
@@ -329,11 +328,6 @@ onBeforeUnmount(() => {
 .bs-header { display: flex; align-items: center; height: 46px; flex-shrink: 0; }
 .hd-side { flex: 1; display: flex; align-items: center; gap: 10px; }
 .hd-side.right { justify-content: flex-end; }
-.hd-chip {
-  font-size: 12px; color: #a8c6ac; border: 1px solid rgba(52, 211, 153, .28);
-  border-radius: 20px; padding: 3px 12px; letter-spacing: 1px;
-  background: rgba(52, 211, 153, .07);
-}
 .hd-title { display: flex; align-items: center; gap: 18px; }
 .hd-logo { width: 34px; height: 34px; vertical-align: -8px; margin-right: 10px; filter: drop-shadow(0 0 8px rgba(52, 211, 153, .4)); }
 .hd-title h1 {
@@ -422,7 +416,6 @@ onBeforeUnmount(() => {
 .feed-crop { color: #e6f3ea; font-weight: 600; flex-shrink: 0; }
 .feed-batch { color: #9db8a4; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Consolas, monospace; }
 .feed-time { color: #7e9a84; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-.feed-empty { padding: 24px; text-align: center; color: #7e9a84; font-size: 13px; }
 .feed-enter-active { transition: all .4s ease; }
 .feed-enter-from { opacity: 0; transform: translateY(-12px); }
 .feed-move { transition: transform .4s ease; }
@@ -432,6 +425,6 @@ onBeforeUnmount(() => {
   .bigscreen { overflow: auto; height: auto; min-height: 100vh; }
   .kpi-row { grid-template-columns: repeat(3, 1fr); }
   .chart-grid { grid-template-columns: 1fr; grid-template-rows: repeat(6, 300px); }
-  .hd-line, .hd-chip { display: none; }
+  .hd-line { display: none; }
 }
 </style>

@@ -31,13 +31,13 @@ v-model="keyword" placeholder="输入手机号或查询码" clearable
 v-if="justSubmitted" type="success" :closable="false" show-icon class="t-card"
                 :title="`投诉提交成功！查询码 ${keyword} ，请截图保存，后续凭此查询进度`" />
 
-      <el-empty
+      <EmptyState
 v-if="!loading && !searched && !list.length"
-                description="输入手机号或查询码，查询投诉处理进度" />
+                description="输入手机号或查询码，跟踪工单处理进度与管理员回复" title="查询投诉进度" icon="message" large />
 
-      <el-empty
+      <EmptyState
 v-if="!loading && searched && !list.length"
-                description="没有查到相关投诉，请确认手机号或查询码是否正确" />
+                description="请确认手机号或查询码是否正确，也可凭投诉提交时保存的查询码再次查询" title="没有查到相关投诉" icon="search" />
 
       <el-card v-for="c in list" :key="c.id" shadow="never" class="t-card">
         <div class="c-head">
@@ -117,6 +117,7 @@ import { ElMessage } from 'element-plus'
 import http from '../../api/http'
 import { complaintStatusMap, complaintTypeMap, fmtTime } from '../../utils'
 import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 import type { Complaint } from '../../types'
 
 const route = useRoute()

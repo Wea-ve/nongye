@@ -71,7 +71,7 @@ type="info" :closable="false" show-icon style="margin-bottom: 14px"
           </template>
         </el-table-column>
       </el-table>
-      <el-empty v-if="!loading && !rows.length" description="暂无售后工单" :image-size="80" />
+      <EmptyState v-if="!loading && !rows.length" description="消费者反馈的售后工单会显示在这里" icon="message" />
     </el-card>
 
     <el-dialog v-model="replyVisible" title="处理售后工单" width="90%" :style="{ maxWidth: '520px' }">
@@ -95,6 +95,7 @@ v-model="replyText" type="textarea" :rows="4" maxlength="300" show-word-limit
 import { onMounted, onUnmounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '../../api/http'
+import EmptyState from '../../components/EmptyState.vue'
 
 interface ComplaintRow {
   id: number

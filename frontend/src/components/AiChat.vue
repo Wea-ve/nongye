@@ -31,11 +31,15 @@
               <!-- 答案依据：让回答可核验 -->
               <div v-if="m.sources && m.sources.length" class="ai-sources">
                 <div class="ai-sources-title"><AppIcon name="postcard" :size="12" /> 答案依据</div>
-                <div v-for="(s, si) in m.sources" :key="si" class="ai-source-item">
-                  <span class="ai-source-type">{{ sourceTypeMap[s.type] || '资料' }}</span>
-                  <span class="ai-source-label">{{ s.label }}</span>
-                  <span v-if="s.detail" class="ai-source-detail">{{ s.detail }}</span>
-                </div>
+                <button
+                    v-for="(s, si) in m.sources" :key="si"
+                    class="ai-source-card" :class="{ clickable: s.traceCode }"
+                    :disabled="!s.traceCode" @click="openTraceByCode(s.traceCode)">
+                    <span class="ai-source-type">{{ sourceTypeMap[s.type] || '资料' }}</span>
+                    <span class="ai-source-label">{{ s.label }}</span>
+                    <span v-if="s.detail" class="ai-source-detail">{{ s.detail }}</span>
+                    <span v-if="s.traceCode" class="ai-source-go">溯源 →</span>
+                  </button>
               </div>
             </div>
           </div>
@@ -82,6 +86,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import http from '../api/http'
 import { useSpeechInput } from '../composables/useSpeechInput'
 import AppIcon from './AppIcon.vue'
@@ -136,6 +141,11 @@ const open = ref<boolean>(false)
 const input = ref<string>('')
 const loading = ref<boolean>(false)
 const messages = ref<ChatMessage[]>([])
+const router = useRouter()
+/** 依据卡片 → 批次溯源页 */
+function openTraceByCode(traceCode?: string): void {
+  if (traceCode) router.push('/trace/' + traceCode)
+}
 const bodyEl = ref<HTMLElement | null>(null)
 const fileEl = ref<HTMLInputElement | null>(null)
 const imagePending = ref<string>('')   // 待发送图片 data URL
@@ -355,6 +365,7 @@ export interface SourceItem {
   label: string
   detail?: string
   score?: number
+  traceCode?: string
 }
 
 export interface ChatMessage {
@@ -526,15 +537,23 @@ export async function chatStream(
   0%, 100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, .45); }
   50% { box-shadow: 0 0 0 4px rgba(46, 125, 50, 0); }
 }
-.ai-sources { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #dcecdc; }
-.ai-sources-title { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #7d8f81; margin-bottom: 4px; }
-.ai-source-item { font-size: 11px; color: #4a674e; line-height: 1.6; }
+.ai-sources { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #dcecdc; display: flex; flex-direction: column; gap: 6px; }
+.ai-sources-title { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #7d8f81; margin-bottom: 2px; }
+.ai-source-card {
+  display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #4a674e;
+  line-height: 1.6; background: transparent; border: none; border-radius: 8px;
+  padding: 6px 8px; text-align: left; width: 100%; font: inherit; cursor: default;
+}
+.ai-source-card.clickable { background: #f4f9f4; border: 1px solid #dcecdc; cursor: pointer; transition: background .15s, border-color .15s; }
+.ai-source-card.clickable:hover { background: #ecf5ec; border-color: #bcd8bf; }
+.ai-source-card:disabled { cursor: default; }
 .ai-source-type {
   background: #eef5ee; border: 1px solid #d5e8d6; color: #1b5e20;
-  border-radius: 4px; padding: 0 4px; margin-right: 4px;
+  border-radius: 4px; padding: 0 4px; margin-right: 4px; flex-shrink: 0;
 }
 .ai-source-label { font-weight: 600; }
 .ai-source-detail { color: #8a9c8d; margin-left: 4px; }
+.ai-source-go { margin-left: auto; color: #2e7d32; font-size: 11px; flex-shrink: 0; }
 .ai-img-preview {
   position: relative; margin: 8px 12px 0;
   border: 1px solid #e3eee4; border-radius: 8px; width: 72px; height: 72px; overflow: hidden;

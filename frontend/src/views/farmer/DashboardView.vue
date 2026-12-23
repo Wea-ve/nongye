@@ -55,7 +55,7 @@
         <el-card shadow="never">
           <template #header><AppIcon name="crop" :size="15" /> 各作物采收重量（斤）</template>
           <ChartBox v-if="pieOption" :option="pieOption" height="300px" />
-          <el-empty v-else description="暂无采收数据" :image-size="80" />
+          <EmptyState v-else description="批次采收登记后，这里会展示各作物产量分布" icon="chart" />
         </el-card>
       </el-col>
     </el-row>
@@ -68,6 +68,7 @@ import type { EChartsOption } from 'echarts'
 import http from '../../api/http'
 import StatCard from '../../components/StatCard.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 import ChartBox from '../../components/ChartBox.vue'
 import { batchStatusMap, fmtDate } from '../../utils'
 import type { FarmerDashboard } from '../../types'

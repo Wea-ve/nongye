@@ -137,8 +137,9 @@ public class AgentService {
                         + executeTool("search_knowledge", kargs.toString(), batchId, consumerId, toolsUsed, sources, sink)
                         + "\n";
             }
-            // 推荐类问题：预取当季可预约批次（匿名消费者返回空列表，不影响其他工具）
-            if (needsRecommendation(question)) {
+            // 推荐类问题：预取当季可预约批次（匿名消费者也返回平台在售批次）
+            boolean wantRecommend = needsRecommendation(question) || question.contains("能买") || question.contains("可买");
+            if (wantRecommend) {
                 prefetch = prefetch + "【当季推荐】"
                         + executeTool("recommend_in_season", "{}", batchId, consumerId, toolsUsed, sources, sink)
                         + "\n";
@@ -289,16 +290,22 @@ public class AgentService {
             if (!toolCalls.isEmpty()) {
                 JSONArray calls = new JSONArray();
                 for (JSONObject call : toolCalls.values()) {
+                    JSONObject fn = call.getJSONObject("function");
+                    // 模型分片可能没回传工具名：丢弃不完整的调用，避免空函数名把对话带入异常分支
+                    if (fn == null || fn.getStr("name") == null || fn.getStr("name").isBlank()) {
+                        continue;
+                    }
                     if (call.getStr("id") == null) {
                         call.set("id", "call_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 12));
                     }
-                    JSONObject fn = call.getJSONObject("function");
                     if (fn.getStr("arguments") == null || fn.getStr("arguments").trim().isEmpty()) {
                         fn.set("arguments", "{}");
                     }
                     calls.add(call);
                 }
-                message.set("tool_calls", calls);
+                if (!calls.isEmpty()) {
+                    message.set("tool_calls", calls);
+                }
             }
             return message;
         } catch (Exception e) {
@@ -326,8 +333,8 @@ public class AgentService {
                 data = b == null ? "批次不存在" : JSONUtil.toJsonStr(batchInfo(b));
                 summary = "查询了批次基础信息";
                 if (b != null) {
-                    addSource(sources, "data", "批次信息",
-                            b.getCropName() + "（" + b.getBatchNo() + "）", null);
+                    addSourceWithLink(sources, "data", "批次信息",
+                            b.getCropName() + "（" + b.getBatchNo() + "）", null, b.getTraceCode());
                 }
                 break;
             }
@@ -373,9 +380,11 @@ public class AgentService {
                 if (reports.isEmpty()) {
                     addSource(sources, "report", "检测报告", "该批次暂无检测报告", null);
                 } else {
-                    DetectionReport r = reports.get(0);
-                    addSource(sources, "report", "检测报告",
-                            r.getReportNo() + " · " + r.getResult() + "（" + r.getInstitution() + "）", null);
+                    // 多份报告逐条登记，编号与结论均取库内原值，便于核对且避免模型只转述首份
+                    for (DetectionReport r : reports) {
+                        addSource(sources, "report", "检测报告",
+                                r.getReportNo() + " · " + r.getResult() + "（" + r.getInstitution() + "）", null);
+                    }
                 }
                 break;
             }
@@ -471,13 +480,9 @@ public class AgentService {
                 break;
             }
             case "recommend_in_season": {
-                if (consumerId == null) {
-                    data = "未登录，无法获取你的当季推荐";
-                    summary = "未登录，跳过当季推荐";
-                    break;
-                }
+                boolean anonymous = consumerId == null;
                 // 简化版：关注的 farmer/batch/crop 过滤 + 状态 PLANTING/HARVESTED/SOLD
-                List<ConsumerFollow> follows = followMapper.selectByConsumer(consumerId);
+                List<ConsumerFollow> follows = anonymous ? List.of() : followMapper.selectByConsumer(consumerId);
                 java.util.Set<String> targetCrops = new java.util.HashSet<>();
                 for (ConsumerFollow f : follows) {
                     if ("BATCH".equals(f.getTargetType())) {
@@ -491,6 +496,10 @@ public class AgentService {
                     all = batchMapper.selectAll();
                     if (all != null) all.removeIf(b -> !"PLANTING".equals(b.getStatus()) && !"HARVESTED".equals(b.getStatus()));
                 }
+                // 过滤掉无溯源码的批次，避免推荐来源带不出可跳转卡片
+                if (all != null) {
+                    all.removeIf(b -> b.getTraceCode() == null || b.getTraceCode().isBlank());
+                }
                 if (all != null && all.size() > 20) all = all.subList(0, 20);
                 List<Map<String, Object>> clean = new ArrayList<>();
                 if (all != null) {
@@ -501,6 +510,7 @@ public class AgentService {
                         m.put("cropName", b.getCropName());
                         m.put("farmerName", b.getFarmerName());
                         m.put("status", b.getStatus());
+                        m.put("traceCode", b.getTraceCode());
                         m.put("expectHarvestDate", b.getExpectHarvestDate() == null ? "" : b.getExpectHarvestDate().toString());
                         m.put("landLocation", b.getLandLocation());
                         clean.add(m);
@@ -508,8 +518,10 @@ public class AgentService {
                 }
                 data = JSONUtil.toJsonStr(clean);
                 summary = clean.isEmpty() ? "暂无当季可预约批次" : "查询了 " + clean.size() + " 个当季推荐批次";
-                addSource(sources, "recommend", "当季推荐",
-                        clean.isEmpty() ? "暂无" : clean.size() + " 个批次", null);
+                if (anonymous) {
+                    summary = "未登录，已为您展示平台在售批次";
+                }
+                addRecommendSources(sources, clean);
                 break;
             }
             default:
@@ -539,6 +551,11 @@ public class AgentService {
 
     /** 登记答案依据（按类型+标签去重，避免多轮重复） */
     private void addSource(List<Map<String, Object>> sources, String type, String label, String detail, Object score) {
+        addSourceWithLink(sources, type, label, detail, score, null);
+    }
+
+    /** 登记可跳转溯源页的答案依据，traceCode 用于前端渲染批次卡片 */
+    private void addSourceWithLink(List<Map<String, Object>> sources, String type, String label, String detail, Object score, String traceCode) {
         for (Map<String, Object> s : sources) {
             if (type.equals(s.get("type")) && label.equals(s.get("label"))) return;
         }
@@ -547,7 +564,22 @@ public class AgentService {
         item.put("label", label);
         item.put("detail", detail);
         if (score != null) item.put("score", score);
+        if (traceCode != null && !traceCode.isBlank()) item.put("traceCode", traceCode);
         sources.add(item);
+    }
+
+    /** 当季推荐：每个可售批次单独成一条依据并携带溯源码，供前端渲染可点卡片 */
+    private void addRecommendSources(List<Map<String, Object>> sources, List<Map<String, Object>> clean) {
+        if (clean == null || clean.isEmpty()) {
+            addSource(sources, "recommend", "当季推荐", "暂无", null);
+            return;
+        }
+        for (Map<String, Object> b : clean) {
+            String cropName = String.valueOf(b.getOrDefault("cropName", "批次"));
+            String batchNo = String.valueOf(b.getOrDefault("batchNo", ""));
+            String traceCode = b.get("traceCode") == null ? null : String.valueOf(b.get("traceCode"));
+            addSourceWithLink(sources, "recommend", cropName, batchNo, null, traceCode);
+        }
     }
 
     /** 判断问题是否涉及该批次的事实数据（用于服务端预取，避免模型未查即答） */
@@ -577,7 +609,8 @@ public class AgentService {
     private boolean needsRecommendation(String question) {
         if (question == null || question.isEmpty()) return false;
         String[] keywords = {"推荐", "当季", "在售", "在卖", "买什么", "适合买", "有什么菜",
-                "什么菜", "蔬菜", "买点", "选购", "上市"};
+                "什么菜", "蔬菜", "买点", "选购", "上市", "能买", "可买", "能买的", "想买", "推荐菜",
+                "有什么", "哪些", "今天买", "再买", "常买"};
         for (String k : keywords) {
             if (question.contains(k)) return true;
         }

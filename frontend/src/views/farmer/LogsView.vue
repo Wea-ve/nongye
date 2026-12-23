@@ -21,8 +21,14 @@
         </el-table-column>
         <el-table-column prop="batchNo" label="批次号" min-width="170" />
         <el-table-column prop="cropName" label="作物" width="90" />
-        <el-table-column prop="material" label="物料" width="120" />
-        <el-table-column prop="dosage" label="用量" width="110" />
+        <el-table-column label="物料 · 用量" min-width="170">
+          <template #default="{ row }">
+            <span v-if="row.material" class="mat-cell">
+              {{ row.material }}<span v-if="row.dosage" class="mat-dosage">（{{ row.dosage }}）</span>
+            </span>
+            <span v-else class="mat-empty">—</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="content" label="备注" min-width="160" show-overflow-tooltip />
         <el-table-column label="操作" width="100" fixed="right">
           <template #default="{ row }">
@@ -62,3 +68,8 @@ onMounted(async () => {
   } finally { loading.value = false }
 })
 </script>
+
+<style scoped>
+.mat-dosage { margin-left: 4px; color: #6b8272; }
+.mat-empty { color: #c2cbc4; }
+</style>

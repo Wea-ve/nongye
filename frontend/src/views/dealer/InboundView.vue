@@ -32,8 +32,8 @@ v-model="traceCode" placeholder="输入溯源码查询批次" clearable style="w
           </el-form-item>
         </el-form>
       </template>
-      <el-empty v-else-if="searched" description="未找到该批次，请核对溯源码" />
-      <el-empty v-else description="输入溯源码查询要入库的批次" />
+      <EmptyState v-else-if="searched" description="未找到该批次，请核对溯源码" icon="search" large />
+      <EmptyState v-else description="扫码或输入溯源码，查询待入库的批次" title="输入溯源码查询要入库的批次" icon="inbox" large />
     </el-card>
   </div>
 </template>
@@ -43,6 +43,7 @@ import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '../../api/http'
 import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 import { batchStatusMap } from '../../utils'
 import type { CropBatch, DealerTraceData } from '../../types'
 

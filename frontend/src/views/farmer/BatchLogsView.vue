@@ -29,7 +29,7 @@ size="small" :color="logTypeMap[l.logType]?.color" effect="dark"
           </div>
         </el-timeline-item>
       </el-timeline>
-      <el-empty v-else description="暂无农事记录，点击右上角添加" />
+      <EmptyState v-else description="点击右上角添加农事记录，种植、施肥、打药等会按时间线展示" icon="sprout" />
     </el-card>
 
     <el-dialog v-model="addVisible" title="添加农事记录" width="90%" :style="{ maxWidth: '460px' }">
@@ -62,6 +62,7 @@ import http from '../../api/http'
 import { fmtDate, logTypeMap } from '../../utils'
 import type { BatchLogsData, CropBatch, FarmingLog } from '../../types'
 import AppIcon from '../../components/AppIcon.vue'
+import EmptyState from '../../components/EmptyState.vue'
 
 const route = useRoute()
 const batchId = route.params.id

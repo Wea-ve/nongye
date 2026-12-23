@@ -20,6 +20,8 @@ export default defineConfig({
         // 第三方依赖单独分包，利用浏览器长缓存
         manualChunks(id) {
           if (!id.includes('node_modules')) return
+          // 图标库单独分包：与 Element Plus 组件本体分离，便于长缓存与按需加载
+          if (id.includes('@element-plus/icons-vue')) return 'vendor-icons'
           if (id.includes('element-plus')) return 'vendor-element'
           if (id.includes('echarts') || id.includes('zrender')) return 'vendor-echarts'
           if (id.includes('vue-router') || id.includes('axios') || id.includes('@vue') || id.includes('/vue/')) {

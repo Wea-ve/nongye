@@ -246,7 +246,19 @@ public class AiController {
 
         // 无 Key：按批次数据生成兜底回答
         if (batch == null) {
-            out.put("reply", "请先关联一个批次再提问，或者描述您对哪个商品有疑问。");
+            // 未关联具体批次时，把当季可售批次作为可点依据（卡片跳溯源页）
+            List<CropBatch> onSale = batchMapper.selectByStatus("PLANTING", "HARVESTED");
+            if (onSale != null) {
+                for (CropBatch b : onSale) {
+                    if (b.getTraceCode() == null || b.getTraceCode().isBlank()) continue;
+                    Map<String, Object> item = sourceItem("recommend", b.getCropName(), b.getBatchNo());
+                    item.put("traceCode", b.getTraceCode());
+                    sources.add(item);
+                }
+            }
+            out.put("reply", sources.isEmpty()
+                    ? "请先关联一个批次再提问，或者描述您对哪个商品有疑问。"
+                    : "目前以下批次在在售，点击卡片可查看完整溯源记录：");
             out.put("tools", new ArrayList<>());
             out.put("sources", sources);
             return out;
