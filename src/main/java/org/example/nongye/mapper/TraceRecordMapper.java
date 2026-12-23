@@ -18,6 +18,14 @@ public interface TraceRecordMapper {
             "WHERE t.batch_id = #{batchId} ORDER BY t.operate_time ASC")
     List<TraceRecord> selectByBatchId(Long batchId);
 
+    /** 基础查询：按批次、id 顺序列出全部流转记录（不联表），供哈希链重盖章使用 */
+    @Select("SELECT * FROM trace_record WHERE batch_id = #{batchId} ORDER BY id ASC")
+    List<TraceRecord> selectRawByBatchId(Long batchId);
+
+    /** 所有出现过的批次 id（去重） */
+    @Select("SELECT DISTINCT batch_id FROM trace_record ORDER BY batch_id")
+    List<Long> selectAllBatchIds();
+
     /**
      * 全平台流转记录（管理员）
      */

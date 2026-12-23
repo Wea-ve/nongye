@@ -165,4 +165,35 @@ class TraceChainServiceTest {
         int again = service.backfill(7L);
         assertEquals(0, again);
     }
+
+    @Test
+    @DisplayName("时间被平移后重盖章 resealAll：整链重新通过校验")
+    void resealAllRepairsMovedTime() {
+        TraceRecord first = record(1L, "HARVEST", "农户采收", "1500");
+        TraceRecord second = record(2L, "INBOUND", "经销商收货入库", "1500");
+        service.seal(first);
+        second.setOperateTime(first.getOperateTime().plusHours(3));
+        service.seal(second);
+
+        // 模拟种子归一化：把时间平移到另一时刻，旧哈希随即失效
+        first.setOperateTime(LocalDateTime.of(2026, 12, 23, 8, 30, 0));
+        second.setOperateTime(LocalDateTime.of(2026, 12, 23, 9, 10, 0));
+        when(recordMapper.selectAllBatchIds()).thenReturn(List.of(7L));
+        when(recordMapper.selectRawByBatchId(7L)).thenReturn(List.of(first, second));
+        when(recordMapper.selectByBatchId(7L)).thenReturn(List.of(first, second));
+
+        Map<String, Object> brokenBefore = service.verify(7L);
+        assertEquals(false, brokenBefore.get("ok"));
+
+        int fixed = service.resealAll();
+
+        assertEquals(2, fixed);
+        verify(recordMapper, times(2)).updateChain(anyLong(), anyString(), anyString());
+
+        Map<String, Object> after = service.verify(7L);
+        assertEquals(true, after.get("ok"));
+        assertEquals(2, after.get("hashed"));
+        assertEquals(0, after.get("legacy"));
+        assertNull(after.get("brokenAt"));
+    }
 }

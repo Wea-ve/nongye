@@ -19,7 +19,7 @@
         <h1>输入溯源码，查这一批的全部来历</h1>
         <p>从田间到餐桌，种植、农事、检测与流通一链可溯，每一批都有据可查，无需登录。</p>
         <div class="cd-search">
-          <el-input v-model="keyword" size="large" placeholder="如 TZ26D105618 或 TZA3F91C4D2B7E" clearable @keyup.enter="doSearch">
+          <el-input v-model="keyword" size="large" placeholder="如 TZ26D100001 或 TZA3F91C4D2B7E" clearable @keyup.enter="doSearch">
             <template #prefix><AppIcon name="bookmark" :size="15" /></template>
           </el-input>
           <el-button size="large" type="primary" @click="doSearch">查询溯源</el-button>

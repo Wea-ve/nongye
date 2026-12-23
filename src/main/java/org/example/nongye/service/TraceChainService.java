@@ -73,6 +73,39 @@ public class TraceChainService {
     }
 
     /**
+     * 全量重盖章：按当前库内业务字段与时间，重算已有哈希的整条链并写回。
+     * <p>
+     * 背景：演示种子导入时会把流转时间动态平移到近 7 天（CURDATE()），若哈希仍按旧时间
+     * 计算，校验时重算会对不上，整链误报"疑似被修改"。本方法在应用启动后幂等执行，
+     * 使哈希始终与库内当前数据一致；空哈希（legacy）记录不在本次覆盖范围内。
+     *
+     * @return 本次重盖章的记录条数
+     */
+    public int resealAll() {
+        int fixed = 0;
+        List<Long> batchIds = recordMapper.selectAllBatchIds();
+        for (Long batchId : batchIds) {
+            List<TraceRecord> list = recordMapper.selectRawByBatchId(batchId);
+            if (list.isEmpty()) {
+                continue;
+            }
+            String prev = GENESIS;
+            for (TraceRecord r : list) {
+                if (r.getRecordHash() == null || r.getRecordHash().isBlank()) {
+                    continue; // 空哈希记录保持 legacy，不补盖
+                }
+                String hash = hash(payload(r) + "|" + prev);
+                recordMapper.updateChain(r.getId(), prev, hash);
+                r.setPrevHash(prev);
+                r.setRecordHash(hash);
+                prev = hash;
+                fixed++;
+            }
+        }
+        return fixed;
+    }
+
+    /**
      * 校验整条链
      * @return {ok, total, hashed, legacy, brokenAt, nodes[{id,type,ok,digest,reason}]}
      */

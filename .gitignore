@@ -52,11 +52,14 @@ docs/_fonts/
 ### 本地截图工作目录（成品截图放在 deploy/screenshots） ###
 .screenshots/
 
-### 旧版技术文档与旧生成脚本（已被参赛版本替代，本地保留不提交） ###
+### 旧版技术文档（已被参赛版本替代，本地保留不提交）；生成脚本随仓库入库 ###
 docs/安溯知源-技术文档.docx
 docs/安溯知源-技术文档.pdf
-docs/build_tech_doc.py
 docs/_fix.py
+
+### 作品介绍文档成品（大体积，随作品压缩包单独交付，不入库；生成脚本入库） ###
+docs/安溯知源-作品介绍文档.docx
+docs/安溯知源-作品介绍文档.pdf
 
 # 前端构建产物（由 `npm run build` 重新生成，不入库；提交前执行一次 git rm --cached 完成剥离）
 src/main/resources/static/app/
@@ -68,6 +71,7 @@ src/main/resources/static/app/
 nongyeplus.sql
 sql/xinnongyeplus.sql
 sql/backup_*.sql
+sql/local_backup_*.sql
 
 ### 提交表单用的打包产物（上传网盘，不入库） ###
 安溯知源VeriTrace-参赛作品材料.zip
