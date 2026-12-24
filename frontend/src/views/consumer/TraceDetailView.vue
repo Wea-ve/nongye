@@ -116,7 +116,10 @@ effect="dark" size="large"
 
         <!-- 承诺兑现 -->
         <el-card shadow="never" class="t-card promise-card">
-          <template #header><AppIcon name="medal" :size="15" /> 农户承诺兑现</template>
+          <template #header>
+            <AppIcon name="medal" :size="15" /> 农户承诺兑现
+            <span v-if="d.promise && (d.promise.judgments?.length || d.promise.promises?.length)" class="promise-score">兑现 {{ d.promise.score ?? 0 }}/10</span>
+          </template>
           <template v-if="d.promise && d.promise.judgments?.length">
             <div class="pm-list">
               <div v-for="j in d.promise.judgments" :key="j.promise.id" class="pm-item">
@@ -712,6 +715,7 @@ async function genHealthReport(): Promise<void> {
 .pm-type { font-size: 13.5px; font-weight: 600; color: #274a33; }
 .pm-remark { font-size: 12.5px; color: #7d8f81; margin-top: 4px; line-height: 1.7; }
 .pm-note { margin-top: 12px; font-size: 12px; color: #9aab9d; line-height: 1.6; }
+.promise-score { margin-left: 10px; font-size: 12px; font-weight: 600; color: #b8862e; background: #fbf3df; border: 1px solid #ecd9a8; border-radius: 999px; padding: 2px 9px; }
 
 @media (max-width: 768px) {
   .hero-crop { font-size: 24px; }
