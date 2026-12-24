@@ -342,7 +342,8 @@ public class ApiFarmerController {
         data.put("types", List.of(
                 Map.of("type", "FRESH", "label", "新鲜承诺", "hint", "如 24h，表示采收后 24 小时内送达经销商"),
                 Map.of("type", "HARVEST_DATE", "label", "采收期承诺", "hint", "如 约定采收日，前后 3 天内视为兑现"),
-                Map.of("type", "QUALITY", "label", "品质承诺", "hint", "如 无农残、不打蜡，可附检测报告")
+                Map.of("type", "QUALITY", "label", "品质承诺", "hint", "如 无农残、不打蜡，可附检测报告"),
+                Map.of("type", "AFTER_SALE", "label", "售后承诺", "hint", "如 坏了包赔，依据售后工单闭环结果判定")
         ));
         return ApiResult.ok(data);
     }

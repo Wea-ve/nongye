@@ -131,7 +131,7 @@ size="small" effect="dark"
                 </div>
               </div>
             </div>
-            <div class="pm-note">承诺由农户事前公示，兑现结果由系统按真实流转时间自动判定，不可事后修改。</div>
+            <div class="pm-note">承诺由农户事前公示；可核验承诺按真实流转、检测或售后工单自动判定，不可事后修改。售后承诺未闭环前仅作公示展示。</div>
           </template>
           <div v-else-if="promiseSummary">
             <div class="pm-list">
@@ -455,7 +455,8 @@ onMounted(load)
 const PROMISE_TYPES: Record<string, string> = {
   FRESH: '新鲜承诺',
   HARVEST_DATE: '采收期承诺',
-  QUALITY: '品质承诺'
+  QUALITY: '品质承诺',
+  AFTER_SALE: '售后承诺'
 }
 const promiseTypeText = (t: string): string => PROMISE_TYPES[t] || t
 

@@ -114,6 +114,24 @@ public class TrustPromiseService {
                 } else {
                     remark = "暂无检测报告支撑该承诺";
                 }
+            } else if ("AFTER_SALE".equalsIgnoreCase(type)) {
+                List<Complaint> complaints = complaintMapper.selectByBatch(batchId);
+                List<Complaint> closed = complaints.stream()
+                        .filter(c -> "CLOSED".equals(c.getStatus()))
+                        .toList();
+                if (complaints.isEmpty()) {
+                    remark = "售后承诺已公示，待售后工单闭环后自动核验";
+                } else if (!closed.isEmpty()) {
+                    status = "FULFILLED";
+                    Complaint c = closed.get(0);
+                    remark = String.format("售后工单已闭环（%s），售后承诺按履约结果判定为已兑现",
+                            c.getQueryCode() == null ? "已关闭" : c.getQueryCode());
+                } else if (complaints.stream().anyMatch(c -> c.getOverdue() != null && c.getOverdue() == 1)) {
+                    status = "FAILED";
+                    remark = "存在超时未闭环的售后工单，售后承诺判定为未兑现";
+                } else {
+                    remark = "售后承诺已公示，待售后工单闭环后自动核验";
+                }
             }
 
             j.put("judgment", status);
@@ -172,6 +190,9 @@ public class TrustPromiseService {
             } else if ("QUALITY".equalsIgnoreCase(type)) {
                 ok = reportMapper.selectByBatchId(batchId).stream()
                         .anyMatch(r -> "合格".equals(r.getResult()));
+            } else if ("AFTER_SALE".equalsIgnoreCase(type)) {
+                ok = complaintMapper.selectByBatch(batchId).stream()
+                        .anyMatch(c -> "CLOSED".equals(c.getStatus()));
             }
             if (ok) fulfilled++;
         }

@@ -103,6 +103,7 @@ const currentHint = computed<string>(() => types.value.find(t => t.type === form
 const valuePlaceholder = computed<string>(() => {
   if (form.promiseType === 'FRESH') return '如：24h'
   if (form.promiseType === 'HARVEST_DATE') return '如：2026-11-15'
+  if (form.promiseType === 'AFTER_SALE') return '如：坏了包赔，按售后工单闭环结果判定'
   return '如：无农残、不打蜡，已通过第三方检测'
 })
 

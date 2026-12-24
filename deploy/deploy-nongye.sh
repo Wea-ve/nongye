@@ -27,7 +27,7 @@ else
     # 漏跑 upgrade_trust_consumer.sql 会导致 complaint.overdue 等 11 个列缺失，
     # 管理端工作台直接抛 Unknown column 'overdue' in 'where clause'
     for f in upgrade_trust_consumer.sql upgrade_ai_evidence.sql ai_knowledge.sql \
-             trust_promise_seed.sql consumer_knowledge_seed.sql demo_trust_scenarios.sql; do
+             trust_promise_seed.sql after_sale_promise_patch.sql consumer_knowledge_seed.sql demo_trust_scenarios.sql; do
         if [ -f "/tmp/$f" ]; then
             mysql "$DB_NAME" < "/tmp/$f" && echo "  已导入 $f"
         else

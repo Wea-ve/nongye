@@ -19,6 +19,7 @@ FILES = [
     (os.path.join(BASE, "sql", "upgrade_ai_evidence.sql"), "/tmp/upgrade_ai_evidence.sql"),
     (os.path.join(BASE, "sql", "ai_knowledge.sql"), "/tmp/ai_knowledge.sql"),
     (os.path.join(BASE, "sql", "trust_promise_seed.sql"), "/tmp/trust_promise_seed.sql"),
+    (os.path.join(BASE, "sql", "after_sale_promise_patch.sql"), "/tmp/after_sale_promise_patch.sql"),
     (os.path.join(BASE, "sql", "consumer_knowledge_seed.sql"), "/tmp/consumer_knowledge_seed.sql"),
     (os.path.join(BASE, "sql", "demo_trust_scenarios.sql"), "/tmp/demo_trust_scenarios.sql"),
     (os.path.join(BASE, "deploy", "nongye.service"), "/etc/systemd/system/nongye.service"),

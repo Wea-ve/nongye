@@ -15,6 +15,10 @@ public interface ComplaintMapper {
     @Select("SELECT * FROM complaint WHERE id = #{id}")
     Complaint selectById(Long id);
 
+    /** 按批次查询售后工单，供承诺兑现判定 */
+    @Select("SELECT * FROM complaint WHERE batch_id = #{batchId} ORDER BY id DESC")
+    List<Complaint> selectByBatch(Long batchId);
+
     @Insert("INSERT INTO complaint (batch_id, consumer_id, complainant, phone, query_code, type, content, images, sla_hours) " +
             "VALUES (#{batchId}, #{consumerId}, #{complainant}, #{phone}, #{queryCode}, #{type}, #{content}, #{images}, #{slaHours})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
